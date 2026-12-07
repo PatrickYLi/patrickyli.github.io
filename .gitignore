@@ -16,5 +16,6 @@ beautiful-jekyll-theme-*.gem
 
 # Full-resolution originals stay in the local working copy.
 /assets/img/izumo/
+/assets/img/202609_Greece_Crete/
 /_originals/
 /_preview/

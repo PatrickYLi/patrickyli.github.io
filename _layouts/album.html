@@ -5,6 +5,7 @@ layout: base
   <a class="back-link" href="{{ '/photos/' | relative_url }}">All photos</a>
   <h1>{{ page.title | escape }}</h1>
   <p class="album-meta"><span>{{ page.location | escape }}</span><span>{{ page.date_label | escape }}</span>{% if page.camera %}<span>{{ page.camera | escape }}</span>{% endif %}<span>{{ page.photos.size }} photographs</span></p>
+  {% if page.description %}<p class="lead">{{ page.description | escape }}</p>{% endif %}
 </header>
 
 <div class="photo-sequence" aria-label="{{ page.title | escape }} photographs">

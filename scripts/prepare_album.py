@@ -2,7 +2,7 @@
 """Build a photo album from numbered JPEGs. Requires Pillow with WebP support and Ruby."""
 
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
 import io
 import json
 from pathlib import Path
@@ -87,6 +87,8 @@ def prepare(args):
     manifest = ROOT / "_albums" / f"{args.slug}.md"
     destination = ROOT / "assets" / "photos" / args.slug
     album, body = read_album(manifest)
+    if not album:
+        album["added_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     sources = numbered_photos(args.source)
     descriptions = {str(item["id"]).zfill(2): item["alt"] for item in album.get("photos", [])}
     if args.alts:

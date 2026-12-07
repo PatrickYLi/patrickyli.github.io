@@ -29,8 +29,14 @@ js:
   </div>
 </header>
 
-{% assign albums = site.albums | sort: 'date' | reverse %}
-{% assign featured = albums | first %}
+{% assign featured_date = 0 %}
+{% for album in site.albums %}
+  {% assign listed = album.added_at | default: album.date | date: '%s' | plus: 0 %}
+  {% if listed > featured_date %}
+    {% assign featured = album %}
+    {% assign featured_date = listed %}
+  {% endif %}
+{% endfor %}
 <div class="container">
   <div class="home-index">
     {% if featured %}

@@ -17,7 +17,7 @@ On a fresh checkout, install the gems with `bundle install`. To build without st
    python3 scripts/prepare_album.py tokyo _originals/tokyo --location "Tokyo, Japan" --date 2026-12
    ```
 
-3. Open `scripts/preview.command`. The new album will appear at `/photos/tokyo/`. The newest album also appears on the home page.
+3. Open `scripts/preview.command`. The new album will appear at `/photos/tokyo/`. The home page features the most recently added album. The Photos page lists albums by the month they were photographed.
 
 The importer requires Python 3.9 or later, Pillow with LittleCMS and WebP, and Ruby. Use `--title`, `--camera` and `--cover 03` to supply a title, camera and cover number. It saves descriptions in `_albums/tokyo.md` and writes resized WebP files to `assets/photos/tokyo/`. You can edit captions or other metadata in the manifest and rebuild. Optional `pair_starts` lists the photo numbers that start a two-photo desktop spread, for example `['01', '04']`.
 

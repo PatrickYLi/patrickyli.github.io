@@ -70,6 +70,7 @@ exclude:
   - README.md
   - CHANGELOG.md
   - assets/img/izumo
+  - assets/img/202609_Greece_Crete
   - scripts
   - vender
   - vendor
