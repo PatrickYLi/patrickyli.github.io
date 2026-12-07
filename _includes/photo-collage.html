@@ -1,31 +1,41 @@
 {% assign album = include.album %}
 {% assign cover = album.photos | where: 'id', album.cover | first | default: album.photos.first %}
-{% if cover %}
-  <figure class="photo-collage">
-    <a class="collage-stage crop cover-print" href="{{ album.url | relative_url }}">
-      <span class="visually-hidden">Open the {{ album.title | escape }} album. </span>
-      <span class="collage-scene collage-cover is-current" style="--cover-ratio: {{ cover.width | times: 1.0 | divided_by: cover.height }}">
-        {% include collage-frame.html album=album photo=cover loading='eager' %}
+<details class="home-album" name="home-albums"{% if include.expanded %} open{% endif %}>
+  <summary class="container album-summary">
+    <span class="album-summary-line">
+      <span class="album-name">{{ album.title | escape }}</span>
+      <span class="album-facts">
+        <span>{{ album.location | escape }}</span>
+        <span>{{ album.date_label | escape }}</span>
+        <span>{{ album.photos.size }} photograph{% unless album.photos.size == 1 %}s{% endunless %}</span>
       </span>
-    </a>
-    {% if album.photos.size > 1 %}
+      <span class="album-toggle" aria-hidden="true"></span>
+    </span>
+  </summary>
+  <figure class="photo-collage">
+    {% if cover %}
+      <a class="collage-stage" href="{{ album.url | relative_url }}" aria-label="View the {{ album.title | escape }} album">
+        {% capture still %}
+          <span class="collage-scene collage-cover is-current" style="--cover-ratio: {{ cover.width | times: 1.0 | divided_by: cover.height }}">
+            {% include collage-frame.html album=album photo=cover loading='lazy' %}
+          </span>
+        {% endcapture %}
+        {% if include.expanded %}{{ still }}{% else %}<noscript>{{ still }}</noscript>{% endif %}
+      </a>
       <template class="collage-photos">
         {% for photo in album.photos %}
           {% include collage-frame.html album=album photo=photo loading='lazy' %}
         {% endfor %}
       </template>
     {% endif %}
-    <figcaption class="collage-caption">
-      <div>
-        <a class="collage-title" href="{{ album.url | relative_url }}">{{ album.title | escape }}</a>
-        <p class="cap">{{ album.location | escape }} <span class="caption-divider">/</span> {{ album.date_label | escape }} <span class="caption-divider">/</span> {{ album.photos.size }} photographs</p>
-      </div>
+    <figcaption class="container collage-caption">
+      <a class="album-link" href="{{ album.url | relative_url }}">View full album</a>
       {% if album.photos.size > 1 %}
-        <div class="collage-controls" role="group" aria-label="Photo slideshow" hidden>
+        <div class="collage-controls" role="group" aria-label="{{ album.title | escape }} slideshow" hidden>
           <button type="button" data-play>Pause</button>
           <button type="button" data-next aria-label="Next photo group">Next <span aria-hidden="true">→</span></button>
         </div>
       {% endif %}
     </figcaption>
   </figure>
-{% endif %}
+</details>

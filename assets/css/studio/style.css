@@ -137,19 +137,11 @@ a:hover { text-decoration-color: var(--color-accent); }
 .redlines .rl-frame, .redlines .rl-near { fill: none; }
 .redlines .rl-near { stroke: color-mix(in oklab, var(--color-spec) 70%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
 .redlines .rl-tag rect { fill: var(--color-paper); }
-.home-index {
-  border-top: var(--hairline); display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 6rem); padding-top: clamp(1.6rem, 3.5vw, 3.3rem);
-}
 .section-line { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.3rem; margin-bottom: 1.6rem; }
 .section-line h2 { font-size: clamp(2rem, 3.3vw, 3.25rem); }
 .section-line h2 a, .album-cover-link, .publication h3 a, .work-list h3 a { text-decoration: none; }
 .section-line h2 a:hover, .album-cover-link:hover .album-title > span:first-child,
 .publication h3 a:hover, .work-list h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-accent); }
-.home-notes { border-left: var(--hairline); padding-left: clamp(1.5rem, 3.2vw, 3.5rem); }
-.home-notes section + section { border-top: var(--hairline); margin-top: 2.2rem; padding-top: 1.8rem; }
-.home-notes .section-line { margin-bottom: .9rem; }
-.home-notes .text-links { margin-top: .9rem; }
 .album-cover-link { display: block; color: var(--color-ink); }
 .cover-print { --crop-l: 5px; --crop-g: 3px; --crop-c: var(--color-muted); }
 .cover-print img { display: block; width: 100%; height: auto; }
@@ -213,8 +205,7 @@ a:hover { text-decoration-color: var(--color-accent); }
   .nav { height: auto; }
   .nav__in { min-height: 3.75rem; gap: .35rem 1rem; flex-wrap: wrap; }
   .nav__links { gap: clamp(.65rem, 2.75vw, 1.4rem); }
-  .home-index, .work-list, .album-index { grid-template-columns: minmax(0,1fr); }
-  .home-notes { border-left: 0; border-top: var(--hairline); padding: 1.5rem 0 0; }
+  .work-list, .album-index { grid-template-columns: minmax(0,1fr); }
   .spread { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem; }
   .publication { grid-template-columns: minmax(0,1fr); gap: .45rem; }
   .work-list { gap: .4rem; }

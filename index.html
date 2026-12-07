@@ -5,10 +5,10 @@ meta-title: Yuanzhe Li (Patrick) | Research, Music and Photos
 description: Atmospheric chemistry research, music and photographs by Yuanzhe Li (Patrick) in Tokyo.
 body_class: home-page
 css:
-  - /assets/css/studio/photo-collage.css
+  - /assets/css/studio/photo-collage.css?v=68d8cc81
 js:
   - /assets/js/studio-measure.js
-  - /assets/js/photo-collage.js
+  - /assets/js/photo-collage.js?v=c131e804
 ---
 <header class="identity">
   <div class="container">
@@ -29,39 +29,44 @@ js:
   </div>
 </header>
 
-{% assign featured_date = 0 %}
-{% for album in site.albums %}
-  {% assign listed = album.added_at | default: album.date | date: '%s' | plus: 0 %}
-  {% if listed > featured_date %}
-    {% assign featured = album %}
-    {% assign featured_date = listed %}
-  {% endif %}
-{% endfor %}
 <div class="container">
-  <div class="home-index">
-    {% if featured %}
-      <section class="photo-feature" aria-labelledby="photo-heading">
-        <div class="section-line"><h2 id="photo-heading">Photography</h2><a href="{{ '/photos/' | relative_url }}">All albums</a></div>
-        {% include photo-collage.html album=featured %}
-      </section>
-    {% endif %}
-    <div class="home-notes">
-      <section aria-labelledby="research-heading">
-        <div class="section-line"><h2 id="research-heading"><a href="{{ '/work/' | relative_url }}">Research</a></h2></div>
-        <p>Sulfur isotopes, ultraviolet absorption spectra and one-dimensional atmospheric models.</p>
-        <div class="text-links">
-          <a href="{{ '/work/' | relative_url }}#publications">Selected publications</a>
-          <a href="{{ '/work/patmo/' | relative_url }}">PATMO course</a>
-        </div>
-      </section>
-      <section aria-labelledby="music-heading">
-        <div class="section-line"><h2 id="music-heading"><a href="{{ '/music/' | relative_url }}">Music</a></h2></div>
-        <p>Guitar, recordings and video.</p>
-        <div class="text-links">
-          <a href="{{ site.data.platforms.youtube.url }}">YouTube</a>
-          <a href="{{ site.data.platforms.bilibili.url }}">Bilibili</a>
-        </div>
-      </section>
+  <section class="section-line home-entry" aria-labelledby="research-heading">
+    <h2 id="research-heading"><a href="{{ '/work/' | relative_url }}">Research</a></h2>
+    <div>
+      <p>Sulfur isotopes, ultraviolet absorption spectra and one-dimensional atmospheric models.</p>
+      <div class="text-links">
+        <a href="{{ '/work/' | relative_url }}#publications">Selected publications</a>
+        <a href="{{ '/work/patmo/' | relative_url }}">PATMO course</a>
+      </div>
     </div>
-  </div>
+  </section>
+  <section class="section-line home-entry" aria-labelledby="music-heading">
+    <h2 id="music-heading"><a href="{{ '/music/' | relative_url }}">Music</a></h2>
+    <div>
+      <p>Guitar, recordings and video.</p>
+      <div class="text-links">
+        <a href="{{ site.data.platforms.youtube.url }}">YouTube</a>
+        <a href="{{ site.data.platforms.bilibili.url }}">Bilibili</a>
+      </div>
+    </div>
+  </section>
 </div>
+
+{% assign by_date = site.albums | group_by_exp: 'album', "album.added_at | default: album.date | date: '%s' | plus: 0" | sort: 'name' | reverse %}
+{% if by_date.size > 0 %}
+  <section class="home-photography" aria-labelledby="photo-heading">
+    <div class="container">
+      <div class="section-line home-photo-heading">
+        <h2 id="photo-heading">Photography</h2>
+        <a href="{{ '/photos/' | relative_url }}">All albums</a>
+      </div>
+    </div>
+    {% assign first_album = true %}
+    {% for group in by_date %}
+      {% for album in group.items %}
+        {% include photo-collage.html album=album expanded=first_album %}
+        {% assign first_album = false %}
+      {% endfor %}
+    {% endfor %}
+  </section>
+{% endif %}
