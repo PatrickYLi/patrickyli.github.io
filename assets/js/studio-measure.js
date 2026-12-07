@@ -117,35 +117,35 @@
 
     // Live DOM ranges follow font loading and line wraps without splitting the selectable text.
     const glyphs = [];
-    for (const span of trim.querySelectorAll('[data-letters]')) {
-      const text = span.firstChild;
+    for (const element of trim.querySelectorAll('[data-letters]')) {
+      const text = element.firstChild;
       if (!text || text.nodeType !== Node.TEXT_NODE) continue;
-      const readings = span.dataset.pinyin?.split(/\s+/) ?? [];
+      const readings = element.dataset.pinyin?.split(/\s+/) ?? [];
       let offset = 0;
       for (const [index, letter] of Array.from(text.data).entries()) {
         const range = document.createRange();
         range.setStart(text, offset);
         offset += letter.length;
         range.setEnd(text, offset);
-        glyphs.push({ span, letter, range, pinyin: readings[index] });
+        glyphs.push({ element, letter, range, pinyin: readings[index] });
       }
     }
+    const glyphNames = { ' ': 'Space', ',': 'Comma', '.': 'Period' };
     const measureGlyph = (glyph) => {
       if (key === glyph) return;
       key = glyph;
       const origin = trim.getBoundingClientRect();
       const advance = local(glyph.range.getBoundingClientRect(), origin);
-      const row = local(glyph.span.getBoundingClientRect(), origin);
-      const em = parseFloat(getComputedStyle(glyph.span).fontSize);
-      const top = row.top + (row.height - em) / 2;
+      const em = parseFloat(getComputedStyle(glyph.element).fontSize);
+      const top = advance.top + (advance.height - em) / 2;
       const cell = bounds(advance.left, top, advance.right, top + em);
-      const guides = local(glyph.span.closest('blockquote').getBoundingClientRect(), origin);
+      const guides = local(glyph.element.closest('blockquote').getBoundingClientRect(), origin);
       svg.replaceChildren();
       for (const y of [cell.top, cell.bottom]) {
         make('line', { class: 'rl-guide', x1: guides.left, x2: guides.right, y1: px(y), y2: px(y) });
       }
       outline(cell, 'rl-glyph');
-      showWidth(cell, glyph.letter);
+      showWidth(cell, glyphNames[glyph.letter] ?? glyph.letter);
       if (glyph.pinyin) {
         make('text', {
           class: 'rl-pinyin', x: (cell.left + cell.right) / 2, y: cell.top - 6,
@@ -171,11 +171,15 @@
       if (!t || !trim.contains(t)) { if (key) clear(); return; }
       if (t.hasAttribute('data-letters')) {
         const glyph = glyphs.find(g => {
-          if (g.span !== t) return false;
+          if (g.element !== t) return false;
           const r = g.range.getBoundingClientRect();
           return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         });
         if (glyph) { measureGlyph(glyph); return; }
+        if (t.hasAttribute('data-measure')) {
+          if (key) clear();
+          return;
+        }
       }
       measureRegion(t.closest(regionSelector));
     };
@@ -183,17 +187,25 @@
     trim.addEventListener('pointermove', queue);
     trim.addEventListener('pointerdown', queue);
     trim.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { pending = null; clear(); } });
-    trim.addEventListener('focusin', (e) => { const t = e.target.closest(regionSelector); if (t) measureRegion(t); });
+    trim.addEventListener('focusin', (e) => {
+      const t = e.target.closest(regionSelector);
+      if (!t) return;
+      const first = glyphs.find(g => g.element === t);
+      if (first) measureGlyph(first);
+      else measureRegion(t);
+    });
     trim.addEventListener('focusout', clear);
     trim.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { pending = null; clear(); return; }
-      if (!glyphs.length || !e.target.matches('[data-width-only]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      if (!e.target.matches('[data-measure]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const letters = glyphs.filter(g => e.target.contains(g.element));
+      if (!letters.length) return;
       e.preventDefault();
       pending = null;
       const step = e.key === 'ArrowRight' ? 1 : -1;
-      const index = glyphs.indexOf(key);
-      const start = step === 1 ? 0 : glyphs.length - 1;
-      measureGlyph(glyphs[index < 0 ? start : Math.max(0, Math.min(glyphs.length - 1, index + step))]);
+      const index = letters.indexOf(key);
+      const start = step === 1 ? 0 : letters.length - 1;
+      measureGlyph(letters[index < 0 ? start : Math.max(0, Math.min(letters.length - 1, index + step))]);
     });
     document.addEventListener('pointerdown', (e) => { if (key && !trim.contains(e.target)) clear(); });
     addEventListener('resize', clear, { passive: true });
