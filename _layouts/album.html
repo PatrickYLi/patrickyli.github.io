@@ -1,0 +1,53 @@
+---
+layout: base
+---
+<header class="page-heading album-heading">
+  <a class="back-link" href="{{ '/photos/' | relative_url }}">All photos</a>
+  <h1>{{ page.title | escape }}</h1>
+  <p class="album-meta"><span>{{ page.location | escape }}</span><span>{{ page.date_label | escape }}</span>{% if page.camera %}<span>{{ page.camera | escape }}</span>{% endif %}<span>{{ page.photos.size }} photographs</span></p>
+</header>
+
+<div class="photo-sequence" aria-label="{{ page.title | escape }} photographs">
+  {% assign skip_next = false %}
+  {% for frame in page.photos %}
+    {% if skip_next %}
+      {% assign skip_next = false %}
+      {% continue %}
+    {% endif %}
+    {% assign next_index = forloop.index %}
+    {% assign neighbor = page.photos[next_index] %}
+    {% assign paired = false %}
+    {% if neighbor and frame.id != page.cover and neighbor.id != page.cover %}
+      {% if page.pair_starts %}
+        {% if page.pair_starts contains frame.id %}{% assign paired = true %}{% endif %}
+      {% elsif frame.height > frame.width or neighbor.height > neighbor.width %}
+        {% assign paired = true %}
+      {% endif %}
+      {% assign skip_next = paired %}
+    {% endif %}
+    {% if forloop.first %}{% assign loading = 'eager' %}{% else %}{% assign loading = 'lazy' %}{% endif %}
+    <div class="spread{% if paired %} spread-pair{% endif %}">
+      {% include album-frame.html album=page photo=frame paired=paired companion=neighbor loading=loading %}
+      {% if paired %}{% include album-frame.html album=page photo=neighbor paired=paired companion=frame loading='lazy' %}{% endif %}
+    </div>
+  {% endfor %}
+</div>
+<p class="album-end"><a href="{{ '/photos/' | relative_url }}">Back to all photos</a></p>
+
+<dialog class="photo-viewer" aria-label="{{ page.title | escape }} photo viewer">
+  <div class="viewer-inner">
+    <div class="viewer-top">
+      <p>{{ page.title | escape }} <span class="viewer-counter" aria-live="polite"></span></p>
+      <button type="button" class="viewer-close" autofocus>Close</button>
+    </div>
+    <figure>
+      <img class="viewer-image" alt="">
+      <figcaption class="viewer-caption"></figcaption>
+    </figure>
+    <div class="viewer-controls">
+      <button type="button" class="viewer-previous">Previous</button>
+      <button type="button" class="viewer-next">Next</button>
+    </div>
+  </div>
+</dialog>
+<script src="{{ '/assets/js/photo-viewer.js' | relative_url }}" defer></script>

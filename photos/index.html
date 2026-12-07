@@ -1,0 +1,14 @@
+---
+layout: default
+title: Photos
+permalink: /photos/
+description: Photo albums by Yuanzhe (Patrick) Li.
+---
+<header class="page-heading"><h1>Photos</h1></header>
+<div class="album-index">
+  {% assign albums = site.albums | sort: 'date' | reverse %}
+  {% for album in albums %}
+    {% if forloop.first %}{% assign loading = 'eager' %}{% else %}{% assign loading = 'lazy' %}{% endif %}
+    {% include album-cover.html album=album loading=loading %}
+  {% endfor %}
+</div>

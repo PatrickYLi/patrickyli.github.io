@@ -1,6 +1,6 @@
 title: Patrick Li
-author: Patrick
-description: Atmospheric chemistry researcher, music producer, and builder based in Tokyo.
+author: Yuanzhe Li
+description: Atmospheric chemistry, music and photography by Yuanzhe (Patrick) Li in Tokyo.
 url: "https://patrickyli.github.io"
 baseurl: ""
 language: en
@@ -10,8 +10,9 @@ permalink: pretty
 
 navbar-links:
   Home: "/"
+  Research: "/work/"
   Music: "/music/"
-  Work: "/work/"
+  Photos: "/photos/"
 
 avatar: "/assets/img/avatar-icon.png"
 round-avatar: false
@@ -26,7 +27,7 @@ feed_show_excerpt: true
 feed_show_tags: false
 post_search: false
 remove-ads: true
-mobile-theme-col: "#0a0814"
+mobile-theme-col: "#f1f4f5"
 
 share-links-active:
   twitter: false
@@ -35,6 +36,9 @@ share-links-active:
   vk: false
 
 collections:
+  albums:
+    output: true
+    permalink: /photos/:name/
   music:
     output: true
     permalink: /music/:name/
@@ -43,6 +47,11 @@ collections:
     permalink: /work/:name/
 
 defaults:
+  - scope:
+      path: ""
+      type: albums
+    values:
+      layout: album
   - scope:
       path: ""
       type: music
@@ -60,4 +69,12 @@ exclude:
   - docs
   - README.md
   - CHANGELOG.md
-  - LICENSE
+  - assets/img/izumo
+  - scripts
+  - vender
+  - vendor
+  - Gemfile
+  - Gemfile.lock
+  - beautiful-jekyll-theme.gemspec
+  - _work/README.md
+  - work/patmo/README.md

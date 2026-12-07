@@ -298,6 +298,7 @@ run and inspect J(O3) output</code></pre>
 
   <div class="hero-actions">
     <a class="pixel-button ghost" href="{{ '/work/patmo/' | relative_url }}">Back to course hub</a>
+    <a class="pixel-button" href="{{ '/work/patmo/lecture-04/' | relative_url }}">Continue to Lecture 4</a>
   </div>
 </section>
 

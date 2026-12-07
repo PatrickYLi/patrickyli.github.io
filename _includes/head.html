@@ -96,6 +96,10 @@
   {%- capture img -%}
     {%- if page.share-img -%}
       {{ page.share-img }}
+    {%- elsif page.collection == 'albums' and page.photos.size > 0 -%}
+      {%- assign cover_photo = page.photos | where: 'id', page.cover | first -%}
+      {%- assign cover_photo = cover_photo | default: page.photos.first -%}
+      /assets/photos/{{ page.album_id }}/{{ cover_photo.id }}-{{ cover_photo.widths | last }}.webp
     {%- elsif page.cover-img -%}
       {%- if page.cover-img.first -%}
         {{ page.cover-img[0].first.first }}
@@ -134,8 +138,10 @@
   {% else %}
   <meta name="twitter:card" content="summary">
   {% endif %}
-  <meta name="twitter:site" content="@{{ site.social-network-links.twitter }}">
-  <meta name="twitter:creator" content="@{{ site.social-network-links.twitter }}">
+  {% if site.social-network-links.twitter %}
+    <meta name="twitter:site" content="@{{ site.social-network-links.twitter }}">
+    <meta name="twitter:creator" content="@{{ site.social-network-links.twitter }}">
+  {% endif %}
 
   <meta property="twitter:title" content="{{ title }}">
   <meta property="twitter:description" content="{{ description }}">

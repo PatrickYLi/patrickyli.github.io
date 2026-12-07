@@ -1,0 +1,18 @@
+scholar:
+  name: Google Scholar
+  url: 'https://scholar.google.com/citations?user=gAskz6UAAAAJ&hl=en'
+github:
+  name: GitHub
+  url: https://github.com/PatrickYLi
+youtube:
+  name: YouTube
+  url: https://www.youtube.com/@PatrickYLi
+bilibili:
+  name: Bilibili
+  url: https://b23.tv/S4k0WAI
+rednote:
+  name: RedNote
+  url: https://www.xiaohongshu.com/user/profile/5936190250c4b424ac4752c7
+patreon:
+  name: Patreon
+  url: https://www.patreon.com/c/soundwavestudio

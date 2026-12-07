@@ -13,23 +13,9 @@ description: English documentation of PATMO volcanic SO2 injection, ash and sulf
 excerpt: A guide to the current PATMO volcano module, covering its inputs and sources, physical equations, optical pre-run, full chemistry workflow, and output files.
 ---
 
-<style>
-.volcano-guide { line-height: 1.75; }
-.volcano-guide h2 { margin-top: 2.8rem; scroll-margin-top: 6rem; }
-.volcano-guide h3 { margin-top: 1.8rem; }
-.volcano-guide code { overflow-wrap: anywhere; }
-.volcano-guide pre code { overflow-wrap: normal; }
-.volcano-guide table { display: block; max-width: 100%; overflow-x: auto; font-size: .95em; }
-.volcano-guide th, .volcano-guide td { min-width: 9rem; padding: .7rem; vertical-align: top; }
-.volcano-equation { overflow-x: auto; padding: .7rem 0; margin: 1rem 0; }
-.volcano-guide .guide-note { border-left: 4px solid #0f5f73; padding: 1rem 1.3rem; background: #edf2ef; }
-.volcano-guide .guide-nav { padding: 1.1rem 1.5rem; background: #efe4d2; border-radius: .7rem; }
-@media print { .volcano-guide table { display: table; font-size: 9pt; } .volcano-guide pre { white-space: pre-wrap; } }
-</style>
-
 <div class="volcano-guide" markdown="1">
 
-[Work]({{ '/work/' | relative_url }}) / **PATMO Volcano**
+[Research]({{ '/work/' | relative_url }}) / **PATMO Volcano**
 
 This guide describes the implementation in **PATMO-main as inspected on 17 September 2026**, using `tests/volcano_pinatubo_1991` as the reference case. It explains what the module calculates, where its inputs come from, how to run it, and how to read its outputs. Earlier notes may use the former case name `modern_sulfur_volcano`; the commands below use the current directory name.
 

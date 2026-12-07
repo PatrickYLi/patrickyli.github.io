@@ -1,44 +1,30 @@
 ---
-layout: page
-title: Music Projects
-subtitle: Releases, sketches, and experiments collected as a clean list.
+layout: default
+title: Music
 permalink: /music/
-description: Music projects and test entries for Patrick Li.
+description: Music and video by Patrick Li, on YouTube and Bilibili.
 ---
 
-{% assign music_items = site.music | sort: "date" | reverse %}
+<header class="page-heading">
+  <h1>Music</h1>
+  <p class="lead">I play guitar and make music in Tokyo. You can find my recordings and videos on these channels.</p>
+</header>
 
-<section class="panel">
-  <p class="section-label">Collection</p>
-  <p class="lead">
-    This page is the dedicated home for music-related posts. It is intentionally simple:
-    a scrolling list of entries you can expand one by one.
-  </p>
+<div class="channel-list">
+  <a class="channel" href="{{ site.data.platforms.youtube.url }}">
+    <h2>YouTube</h2><span>@PatrickYLi</span>
+  </a>
+  <a class="channel" href="{{ site.data.platforms.bilibili.url }}">
+    <h2>Bilibili</h2><span lang="zh">哔哩哔哩</span>
+  </a>
+</div>
+
+{% assign releases = site.music | where_exp: 'item', "item.status != 'Test entry'" | sort: 'date' | reverse %}
+{% if releases.size > 0 %}
+<section class="catalogue-section">
+  <div class="section-line"><h2>Recordings</h2></div>
+  {% for item in releases %}
+    <p><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></p>
+  {% endfor %}
 </section>
-
-<section class="section-block">
-  <div class="section-heading">
-    <h2>Entries</h2>
-  </div>
-
-  <div class="article-list">
-    {% for item in music_items %}
-      <article class="entry-card">
-        <p class="entry-meta">
-          {{ item.date | date: "%Y-%m-%d" }}
-          {% if item.status %} // {{ item.status }}{% endif %}
-        </p>
-        <h2><a href="{{ item.url | relative_url }}">{{ item.title }}</a></h2>
-        {% if item.subtitle %}
-          <p>{{ item.subtitle }}</p>
-        {% endif %}
-        <p>{{ item.excerpt | strip_html | truncatewords: 30 }}</p>
-        <p class="read-hint"><a href="{{ item.url | relative_url }}">Read entry</a></p>
-      </article>
-    {% endfor %}
-
-    {% if music_items.size == 0 %}
-      <div class="empty-state">No music entries yet.</div>
-    {% endif %}
-  </div>
-</section>
+{% endif %}

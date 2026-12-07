@@ -1,28 +1,13 @@
-<nav class="site-nav">
-  <div class="container-md">
-    <div class="nav-frame">
-      <a class="site-brand" href="{{ '' | absolute_url }}">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-text">
-          <span class="brand-title">{{ site.title }}</span>
-          <span class="brand-subtitle">Tokyo // Research // Sound</span>
-        </span>
-      </a>
-
-      <div class="nav-links">
-        {%- for link in site.navbar-links -%}
-          {% assign href = link[1] | relative_url %}
-          {% assign is_active = false %}
-          {% if page.url == href %}
-            {% assign is_active = true %}
-          {% elsif href != '/' and page.url contains href %}
-            {% assign is_active = true %}
-          {% endif %}
-          <a class="nav-link{% if is_active %} is-active{% endif %}" href="{{ href }}">{{ link[0] }}</a>
-        {%- endfor -%}
-      </div>
-    </div>
+<header class="nav">
+  <div class="container nav__in">
+    {% if page.url == '/' %}<h1 class="nav-title" id="identity-title">{% endif %}
+    <a class="wordmark" href="{{ '/' | relative_url }}"><span class="brand-signet" aria-hidden="true"></span>Yuanzhe Li (Patrick)</a>
+    {% if page.url == '/' %}</h1>{% endif %}
+    <nav class="nav__links" aria-label="Main navigation">
+      {% for link in site.navbar-links %}
+        {% assign path = link[1] %}
+        <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% elsif path != '/' and page.url contains path %} aria-current="location"{% endif %}>{{ link[0] }}</a>
+      {% endfor %}
+    </nav>
   </div>
-</nav>
-
-{% include search.html %}
+</header>

@@ -1,12 +1,11 @@
-<footer>
-  <div class="container-md">
-    <div class="footer-frame">
-      <div class="footer-copy">
-        <strong>{{ site.author }}</strong><br>
-        Atmospheric chemistry, music systems, and clean experiments on the web.
-      </div>
-
-      {% include social-networks-links.html %}
-    </div>
+<footer class="foot">
+  <div class="container foot__in">
+    <a class="wordmark" href="{{ '/' | relative_url }}">Patrick</a>
+    <nav aria-label="Contact and profiles">
+      <a href="mailto:{{ site.social-network-links.email }}">Email</a>
+      {% for link in site.data.platforms %}
+        <a href="{{ link[1].url | escape }}">{{ link[1].name }}</a>
+      {% endfor %}
+    </nav>
   </div>
 </footer>

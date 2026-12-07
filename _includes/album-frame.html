@@ -1,0 +1,18 @@
+{%- assign photo = include.photo -%}
+{%- assign largest = photo.widths | last -%}
+{%- assign ratio = photo.width | times: 1.0 | divided_by: photo.height -%}
+{%- if include.paired -%}
+  {%- assign other_ratio = include.companion.width | times: 1.0 | divided_by: include.companion.height -%}
+  {%- assign sum = ratio | plus: other_ratio -%}
+  {%- assign share = ratio | divided_by: sum -%}
+  {%- capture sizes -%}(max-width: 640px) calc(100vw - 32px), (max-width: 760px) calc(100vw - 48px), (max-width: 1440px) {{ share | times: 100 | round }}vw, {{ share | times: 1280 | round }}px{%- endcapture -%}
+{%- elsif photo.height > photo.width -%}
+  {%- assign sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 760px) calc(100vw - 48px), 704px' -%}
+{%- else -%}
+  {%- assign sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 960px) calc(100vw - 48px), (max-width: 1440px) calc(100vw - 128px), 1312px' -%}
+{%- endif -%}
+<figure class="album-frame{% if photo.height > photo.width %} portrait{% endif %}" style="--frame-ratio: {{ ratio }}">
+  <a class="photo-open" href="{{ '/assets/photos/' | relative_url }}{{ include.album.album_id }}/{{ photo.id }}-{{ largest }}.webp">
+    {% include responsive-photo.html album=include.album photo=photo loading=include.loading sizes=sizes %}
+  </a>
+</figure>

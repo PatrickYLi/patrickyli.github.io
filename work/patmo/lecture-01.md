@@ -702,7 +702,7 @@ description: Lecture 1 of the PATMO student course, introducing PATMO and the ro
       <button class="quiz-option" data-choice="b" onclick="checkPatmoQuiz(this)">B. A one-dimensional atmospheric photochemistry model</button>
       <button class="quiz-option" data-choice="c" onclick="checkPatmoQuiz(this)">C. A database of sulfur chemistry observations</button>
     </div>
-    <div class="quiz-feedback"></div>
+    <div class="quiz-feedback" aria-live="polite"></div>
   </div>
 
   <div class="quiz-block" data-answer="c">
@@ -713,7 +713,7 @@ description: Lecture 1 of the PATMO student course, introducing PATMO and the ro
       <button class="quiz-option" data-choice="b" onclick="checkPatmoQuiz(this)">B. It replaces real atmospheric observations</button>
       <button class="quiz-option" data-choice="c" onclick="checkPatmoQuiz(this)">C. It lets you run controlled and comparable computational experiments</button>
     </div>
-    <div class="quiz-feedback"></div>
+    <div class="quiz-feedback" aria-live="polite"></div>
   </div>
 
   <div class="quiz-block" data-answer="a">
@@ -724,7 +724,7 @@ description: Lecture 1 of the PATMO student course, introducing PATMO and the ro
       <button class="quiz-option" data-choice="b" onclick="checkPatmoQuiz(this)">B. It is the only atmospheric chemistry topic that <code>PATMO</code> can simulate</button>
       <button class="quiz-option" data-choice="c" onclick="checkPatmoQuiz(this)">C. It replaces the need to understand model inputs and outputs</button>
     </div>
-    <div class="quiz-feedback"></div>
+    <div class="quiz-feedback" aria-live="polite"></div>
   </div>
 
   <div class="quiz-block" data-answer="b">
@@ -735,7 +735,7 @@ description: Lecture 1 of the PATMO student course, introducing PATMO and the ro
       <button class="quiz-option" data-choice="b" onclick="checkPatmoQuiz(this)">B. Understand a case, run it, inspect outputs, and perform a simple comparison experiment</button>
       <button class="quiz-option" data-choice="c" onclick="checkPatmoQuiz(this)">C. Replace all atmospheric chemistry seminars with PATMO alone</button>
     </div>
-    <div class="quiz-feedback"></div>
+    <div class="quiz-feedback" aria-live="polite"></div>
   </div>
 </section>
 

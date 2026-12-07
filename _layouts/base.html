@@ -1,29 +1,18 @@
 ---
+layout: null
 common-css:
-  - "/assets/css/beautifuljekyll.css"
-common-ext-css:
-  - href: "https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-    sri: "sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
-  - "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css"
-  - "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+  - /assets/css/studio/style.css
 ---
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="{{ page.language | default: site.language | default: 'en' }}">
 {% include head.html %}
-
-{% assign body_classes = "" %}
-{% if page.body_class %}
-  {% assign body_classes = body_classes | append: " " | append: page.body_class %}
-{% endif %}
-{% if page.url contains '/work/patmo' %}
-  {% assign body_classes = body_classes | append: " patmo-reading-theme" %}
-{% endif %}
-
-<body{% if body_classes != "" %} class="{{ body_classes | strip }}"{% endif %}>
+<body{% if page.body_class %} class="{{ page.body_class | escape }}"{% endif %}>
+  <a class="skip" href="#main">Skip to content</a>
   {% include gtm_body.html %}
   {% include nav.html %}
-  {{ content }}
+  <main id="main"{% unless page.body_class == 'home-page' %} class="container"{% endunless %} tabindex="-1">
+    {{ content }}
+  </main>
   {% include footer.html %}
   {% include footer-scripts.html %}
 </body>

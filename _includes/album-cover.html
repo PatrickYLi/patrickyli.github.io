@@ -1,0 +1,14 @@
+{% assign album = include.album %}
+{% assign cover = album.photos | where: 'id', album.cover | first %}
+{% if cover == nil %}{% assign cover = album.photos | first %}{% endif %}
+{% if cover %}
+<figure class="album-cover">
+  <a class="album-cover-link" href="{{ album.url | relative_url }}">
+    <div class="crop cover-print">
+      {% include responsive-photo.html album=album photo=cover loading=include.loading sizes='(max-width: 760px) 92vw, (max-width: 1440px) 62vw, 900px' %}
+    </div>
+    <div class="album-title"><span>{{ album.title | escape }}</span><span class="album-count">{{ album.photos.size }} photographs</span></div>
+  </a>
+  <figcaption class="cap">{{ album.location | escape }} <span class="caption-divider">/</span> {{ album.date_label | escape }}</figcaption>
+</figure>
+{% endif %}

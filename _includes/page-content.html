@@ -1,0 +1,4 @@
+{% for file in page.before-content %}{% include {{ file }} %}{% endfor %}
+{{ content }}
+{% for file in page.after-content %}{% include {{ file }} %}{% endfor %}
+{% include comments.html %}

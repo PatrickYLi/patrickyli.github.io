@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" role="img" aria-labelledby="title desc">
+  <title id="title">PATMO server run workflow</title>
+  <desc id="desc">Workflow from Ubuntu server setup to cloning PATMO, preparing modern sulfur cycle input files, building in the build folder, and running test.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f5f73"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1d2a30" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="430" fill="#f8f6ef"/>
+  <rect x="42" y="42" width="1196" height="346" rx="16" fill="#fffdf8" stroke="#d9d1c2" stroke-width="2"/>
+  <text x="78" y="92" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#26333a">Lecture 6 workflow: from GitHub to the first PATMO run</text>
+  <text x="78" y="122" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#647078">Modern sulfur cycle case on an Ubuntu server</text>
+
+  <g filter="url(#shadow)">
+    <rect x="78" y="172" width="170" height="118" rx="10" fill="#e8f1ee" stroke="#86a9a0" stroke-width="2"/>
+    <rect x="292" y="172" width="170" height="118" rx="10" fill="#edf2f8" stroke="#8ba9c5" stroke-width="2"/>
+    <rect x="506" y="172" width="170" height="118" rx="10" fill="#f5efe3" stroke="#c7a974" stroke-width="2"/>
+    <rect x="720" y="172" width="170" height="118" rx="10" fill="#f0edf7" stroke="#a594c7" stroke-width="2"/>
+    <rect x="934" y="172" width="170" height="118" rx="10" fill="#eef3e6" stroke="#99b877" stroke-width="2"/>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" fill="#26333a">
+    <text x="105" y="214" font-size="20" font-weight="700">Ubuntu server</text>
+    <text x="105" y="244" font-size="15">install compilers</text>
+    <text x="105" y="267" font-size="15">git + Python libs</text>
+
+    <text x="324" y="214" font-size="20" font-weight="700">GitHub</text>
+    <text x="324" y="244" font-size="15">clone PATMO</text>
+    <text x="324" y="267" font-size="15">enter repo root</text>
+
+    <text x="530" y="214" font-size="20" font-weight="700">Input files</text>
+    <text x="530" y="244" font-size="15">modern_sulfur_cycle</text>
+    <text x="530" y="267" font-size="15">xlsx/dat/txt/f90</text>
+
+    <text x="748" y="214" font-size="20" font-weight="700">Preprocess</text>
+    <text x="748" y="244" font-size="15">compile script</text>
+    <text x="748" y="267" font-size="15">python3 patmo -test</text>
+
+    <text x="970" y="214" font-size="20" font-weight="700">Build + run</text>
+    <text x="970" y="244" font-size="15">cd build</text>
+    <text x="970" y="267" font-size="15">make; ./test</text>
+  </g>
+
+  <g stroke="#2f5f73" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <line x1="254" y1="231" x2="284" y2="231"/>
+    <line x1="468" y1="231" x2="498" y2="231"/>
+    <line x1="682" y1="231" x2="712" y2="231"/>
+    <line x1="896" y1="231" x2="926" y2="231"/>
+  </g>
+
+  <g font-family="Source Code Pro, Menlo, Consolas, monospace" font-size="15" fill="#2f3a40">
+    <text x="92" y="335">sudo apt install ...</text>
+    <text x="306" y="335">git clone ...</text>
+    <text x="520" y="335">tests/modern_sulfur_cycle</text>
+    <text x="734" y="335">./compile_modern_sulfur_cycle.sh</text>
+    <text x="948" y="335">make; ./test</text>
+  </g>
+</svg>

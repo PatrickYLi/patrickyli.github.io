@@ -1,86 +1,61 @@
 ---
 layout: default
-title: Patrick Li
-meta-title: Patrick Li | Research + Music + Projects
-description: About Patrick Li, with research links, music platforms, and support channels.
+title: Yuanzhe Li (Patrick)
+meta-title: Yuanzhe Li (Patrick) | Research, Music and Photos
+description: Atmospheric chemistry research, music and photographs by Yuanzhe Li (Patrick) in Tokyo.
+body_class: home-page
+css:
+  - /assets/css/studio/photo-collage.css
+js:
+  - /assets/js/studio-measure.js
+  - /assets/js/photo-collage.js
 ---
-
-<section class="about-grid">
-  <div class="panel">
-    <p class="section-label">Identity</p>
-    <h1>LI Yuanzhe / Patrick</h1>
-    <blockquote>
-      悟已往之不谏 知来者之可追<br>
-      Let the bygones be beyond regret, the days ahead are ours to seek.
-    </blockquote>
-    <p>
-      I am a researcher focused on atmospheric chemistry and environmental science, while also building a parallel lane for music and creative experiments.
-      This page is designed to work like a compact digital calling card: fast to scan, easy to revisit, and stable enough to keep on print.
-    </p>
-    <p>
-      If you are here for publications, performances, or collaboration context, the quick links below will take you straight to the right channel.
-    </p>
-
-    <div class="link-grid">
-      <a class="platform-link" href="https://scholar.google.com/citations?user=gAskz6UAAAAJ&hl=en" target="_blank" rel="noreferrer">
-        <span class="platform-kicker">Research</span>
-        <strong>Google Scholar</strong>
-        <span class="platform-meta">Publications, citations, and academic profile.</span>
-      </a>
-
-      <a class="platform-link" href="{{ '/work/' | relative_url }}">
-        <span class="platform-kicker">Projects</span>
-        <strong>Work Logs</strong>
-        <span class="platform-meta">Ongoing technical and professional writing collected on this site.</span>
-      </a>
-
-      <a class="platform-link" href="https://www.youtube.com/@PatrickYLi" target="_blank" rel="noreferrer">
-        <span class="platform-kicker">Music</span>
-        <strong>YouTube</strong>
-        <span class="platform-meta">Video releases, demos, and channel updates.</span>
-      </a>
-
-      <a class="platform-link" href="https://b23.tv/S4k0WAI" target="_blank" rel="noreferrer">
-        <span class="platform-kicker">Music</span>
-        <strong>Bilibili</strong>
-        <span class="platform-meta">Chinese platform archive for music-related content.</span>
-      </a>
-
-      <a class="platform-link" href="https://www.xiaohongshu.com/user/profile/5936190250c4b424ac4752c7" target="_blank" rel="noreferrer">
-        <span class="platform-kicker">Social</span>
-        <strong>RedNote</strong>
-        <span class="platform-meta">Short-form updates, snapshots, and side-channel sharing.</span>
-      </a>
-
-      <a class="platform-link" href="https://www.patreon.com/c/soundwavestudio" target="_blank" rel="noreferrer">
-        <span class="platform-kicker">Support</span>
-        <strong>Patreon</strong>
-        <span class="platform-meta">A direct way to support ongoing creative work.</span>
-      </a>
-    </div>
-  </div>
-
-  <div class="stat-list">
-    <div class="stat-card">
-      <img class="about-avatar" src="{{ '/assets/img/avatar-icon.png' | relative_url }}" alt="Portrait illustration for Patrick Li">
-    </div>
-
-    <div class="stat-card">
-      <p class="card-label">Focus</p>
-      <div class="inline-meta">
-        <span class="meta-chip">Atmospheric chemistry</span>
-        <span class="meta-chip">Environmental science</span>
-        <span class="meta-chip">Music production</span>
-        <span class="meta-chip">Creative systems</span>
+<header class="identity">
+  <div class="container">
+    <div class="identity-sheet" data-trim>
+      <div class="identity-proof crop crop--sheet" data-clear-space tabindex="0" role="group" aria-label="Quote margins">
+        <span class="readout" data-readout aria-hidden="true"></span>
+        <blockquote class="epigraph">
+          <p class="epigraph-zh" lang="zh-Hans" tabindex="0" data-measure="Chinese verse" data-width-only aria-keyshortcuts="ArrowLeft ArrowRight">
+            <span data-letters data-pinyin="wù yǐ wǎng zhī bù jiàn">悟已往之不谏</span>
+            <span class="verse-gap" data-gap tabindex="0" role="group" lang="en" aria-label="Space between the two phrases"> </span>
+            <span data-letters data-pinyin="zhī lái zhě zhī kě zhuī">知来者之可追</span>
+          </p>
+          <p class="epigraph-en" tabindex="0" data-measure="English translation">Let the bygones be beyond regret, the days ahead are ours to seek.</p>
+        </blockquote>
       </div>
-    </div>
-
-    <div class="stat-card">
-      <p class="card-label">Quick Contact</p>
-      <p class="muted">Email</p>
-      <p><a href="mailto:liyuanzhe@sophia.ac.jp">liyuanzhe@sophia.ac.jp</a></p>
-      <p class="muted">GitHub</p>
-      <p><a href="https://github.com/PatrickYLi" target="_blank" rel="noreferrer">@PatrickYLi</a></p>
+      <svg class="redlines" aria-hidden="true" focusable="false"></svg>
     </div>
   </div>
-</section>
+</header>
+
+{% assign albums = site.albums | sort: 'date' | reverse %}
+{% assign featured = albums | first %}
+<div class="container">
+  <div class="home-index">
+    {% if featured %}
+      <section class="photo-feature" aria-labelledby="photo-heading">
+        <div class="section-line"><h2 id="photo-heading">Photography</h2><a href="{{ '/photos/' | relative_url }}">All albums</a></div>
+        {% include photo-collage.html album=featured %}
+      </section>
+    {% endif %}
+    <div class="home-notes">
+      <section aria-labelledby="research-heading">
+        <div class="section-line"><h2 id="research-heading"><a href="{{ '/work/' | relative_url }}">Research</a></h2></div>
+        <p>Sulfur isotopes, ultraviolet absorption spectra and one-dimensional atmospheric models.</p>
+        <div class="text-links">
+          <a href="{{ '/work/' | relative_url }}#publications">Selected publications</a>
+          <a href="{{ '/work/patmo/' | relative_url }}">PATMO course</a>
+        </div>
+      </section>
+      <section aria-labelledby="music-heading">
+        <div class="section-line"><h2 id="music-heading"><a href="{{ '/music/' | relative_url }}">Music</a></h2></div>
+        <p>Guitar, recordings and video.</p>
+        <div class="text-links">
+          <a href="{{ site.data.platforms.youtube.url }}">YouTube</a>
+          <a href="{{ site.data.platforms.bilibili.url }}">Bilibili</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

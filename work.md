@@ -1,44 +1,41 @@
 ---
-layout: page
-title: Work
-subtitle: Project logs, operating notes, and technical snapshots.
+layout: default
+title: Research
 permalink: /work/
-description: Work-related posts and test entries for Patrick Li.
+description: Publications, student lectures and technical guides on atmospheric sulfur chemistry and the PATMO model.
 ---
 
-{% assign work_items = site.work | sort: "date" | reverse %}
+<header class="page-heading">
+  <h1>Research</h1>
+  <p class="lead">I use spectroscopy and atmospheric modelling to study how sulfur gases react and how their isotope signatures change.</p>
+</header>
 
-<section class="panel">
-  <p class="section-label">Collection</p>
-  <p class="lead">
-    This page is reserved for professional work, structured notes, and project summaries.
-    It starts with a seed entry so the section has a clean shape to build on.
-  </p>
+<section id="publications" class="catalogue-section" aria-labelledby="publications-heading">
+  <div class="section-line"><h2 id="publications-heading">Selected publications</h2><a href="{{ site.data.platforms.scholar.url | escape }}">Google Scholar</a></div>
+  <ol class="publication-list">
+    {% for paper in site.data.publications %}
+    <li class="publication">
+      <span class="pub-year">{{ paper.year }}</span>
+      <div>
+        <h3><a href="https://doi.org/{{ paper.doi }}">{{ paper.title | escape }}</a></h3>
+        <p class="authors">{{ paper.authors | escape }}</p>
+        <p class="pub-source"><cite>{{ paper.journal | escape }}</cite> <a href="https://doi.org/{{ paper.doi }}">{{ paper.doi }}</a></p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
 </section>
 
-<section class="section-block">
-  <div class="section-heading">
-    <h2>Entries</h2>
-  </div>
-
-  <div class="article-list">
-    {% for item in work_items %}
-      <article class="entry-card">
-        <p class="entry-meta">
-          {{ item.date | date: "%Y-%m-%d" }}
-          {% if item.status %} // {{ item.status }}{% endif %}
-        </p>
-        <h2><a href="{{ item.url | relative_url }}">{{ item.title }}</a></h2>
-        {% if item.subtitle %}
-          <p>{{ item.subtitle }}</p>
-        {% endif %}
-        <p>{{ item.excerpt | strip_html | truncatewords: 30 }}</p>
-        <p class="read-hint"><a href="{{ item.url | relative_url }}">Read entry</a></p>
-      </article>
-    {% endfor %}
-
-    {% if work_items.size == 0 %}
-      <div class="empty-state">No work entries yet.</div>
-    {% endif %}
+<section class="catalogue-section" aria-labelledby="course-heading">
+  <div class="section-line"><h2 id="course-heading">Courses &amp; guides</h2></div>
+  <div class="work-list">
+    {% assign works = site.work | sort: 'date' %}
+    {% for item in works %}{% if item.title %}
+    <article>
+      {% if item.status %}<p class="cap">{{ item.status | escape }}</p>{% endif %}
+      <h3><a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></h3>
+      <p>{{ item.subtitle | escape }}</p>
+    </article>
+    {% endif %}{% endfor %}
   </div>
 </section>

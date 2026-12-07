@@ -1,0 +1,75 @@
+/* Reading layout for the existing PATMO handouts and technical guide. */
+.patmo-reading-theme .page-heading, .patmo-reading-theme .reading {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.patmo-reading-theme .page-heading { border-bottom: var(--hairline); margin-bottom: 2rem; }
+.patmo-reading-theme .page-heading h1 { font-size: clamp(2.65rem, 5vw, 5rem); max-width: 22ch; }
+.reading { font-size: 1.035rem; line-height: 1.72; overflow-wrap: break-word; }
+.reading :is(section, article, div, figure) { min-width: 0; }
+.reading :is(h2, h3, h4) { margin: 1.5em 0 .5em; letter-spacing: -.018em; }
+.reading h2 { font-size: clamp(1.9rem, 3.2vw, 2.8rem); line-height: 1.1; }
+.reading h3 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); line-height: 1.18; }
+.reading p { max-width: 70ch; margin-block: .75em; }
+.reading figure { margin: 1.4rem 0; }
+.reading figure img { margin-inline: auto; max-height: 33rem; object-fit: contain; }
+.reading code { font-size: .92em; overflow-wrap: anywhere; }
+.reading :not(pre) > code { padding: .05em .22em; background: var(--color-paper-2); }
+.reading pre {
+  padding: .95em 1.1em; margin: 1em 0; max-width: 100%; overflow: auto;
+  background: var(--color-paper-2); border-left: 2px solid var(--color-rule);
+  font-size: .94rem; line-height: 1.55; tab-size: 4;
+}
+.reading pre code { overflow-wrap: normal; white-space: pre; }
+.reading .table-wrap, .reading .volcano-equation {
+  max-width: 100%; overflow-x: auto; margin-block: 1.2rem;
+}
+.reading table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.reading :is(th, td) { padding: .55rem .7rem; border-bottom: var(--hairline); text-align: left; vertical-align: top; }
+.reading th { background: var(--color-paper-2); }
+.reading .volcano-guide table { display: block; overflow-x: auto; }
+.volcano-guide td, .volcano-guide th { min-width: 8rem; }
+.reading mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .22rem; }
+.reading mjx-container svg { display: inline-block; max-width: none; }
+.reading .guide-note, .reading .takeaway-box {
+  margin-block: 1.4rem; padding: .45rem 1.2rem; border-left: 2px solid var(--color-accent); background: var(--color-paper-2);
+}
+.reading .guide-nav { background: var(--color-paper-2); margin-block: 1.4rem; padding: .7rem 1.2rem; }
+.reading .section-block { margin-top: clamp(2.1rem, 4.3vw, 3.8rem); padding-top: .3rem; border-top: var(--hairline); }
+.reading .section-heading h2 { margin-top: .6em; }
+.reading .section-label, .reading .card-label {
+  font-size: .9rem; line-height: 1.4; font-weight: 600; color: var(--color-ink-2);
+}
+.reading .entry-card, .reading .course-roadmap-card { border-top: var(--hairline); padding: .4rem 0 .9rem; }
+.reading .course-roadmap-card :is(h2,h3), .reading .entry-card h3 { margin-top: .6em; }
+.lesson-breadcrumb, .lesson-anchor-nav, .hero-actions, .resource-list, .inline-meta, .outline-grid, .post-pager {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; margin-block: 1rem;
+}
+.lesson-breadcrumb, .course-status, .inline-meta { font-size: .9rem; color: var(--color-muted); }
+.hero-actions, .outline-grid, .lesson-anchor-nav { font-size: .95rem; }
+.lesson-grid, .course-roadmap { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem 1.7rem; }
+.model-comparison { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.lecture-flowchart { max-width: 44rem; }
+.flow-arrow { color: var(--color-muted); }
+.quiz-block { margin-top: 1.2rem; border-top: var(--hairline); padding-top: .4rem; }
+.quiz-options { display: grid; gap: .5rem; max-width: 42rem; }
+.quiz-option {
+  width: 100%; text-align: left; padding: .65rem .85rem; min-height: 44px;
+  border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-paper-hi); color: var(--color-ink); cursor: pointer;
+}
+.quiz-option:hover { border-color: var(--color-accent); }
+.quiz-option.correct-choice { background: #e7f2e8; border-color: #43754a; }
+.quiz-feedback { margin-top: .35rem; min-height: 1.5em; font-weight: 500; }
+.quiz-feedback.correct { color: #305d36; }
+.quiz-feedback.incorrect { color: #883b27; }
+.post-pager { border-top: var(--hairline); margin-top: 2rem; padding-top: .75rem; }
+@media (max-width: 760px) {
+  .lesson-grid, .course-roadmap, .model-comparison { grid-template-columns: minmax(0,1fr); }
+  .reading { font-size: 1rem; }
+  .reading .table-wrap table { min-width: 30rem; }
+}
+@media print {
+  .reading { font-size: 10.5pt; }
+  .reading .volcano-guide table { display: table; }
+  .reading pre { white-space: pre-wrap; }
+}

@@ -1,0 +1,20 @@
+# project
+_site
+.sass-cache
+.vagrant
+
+# general
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+Gemfile.lock
+.bundle
+vendor/bundle
+
+beautiful-jekyll-theme-*.gem
+
+# Full-resolution originals stay in the local working copy.
+/assets/img/izumo/
+/_originals/
+/_preview/

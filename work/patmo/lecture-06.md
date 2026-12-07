@@ -30,10 +30,7 @@ description: Lecture 6 of the PATMO student course, guiding students through clo
   </p>
 
   <figure class="panel">
-    <img src="{{ '/assets/img/patmo/patmo-server-run-workflow.svg' | relative_url }}" alt="Workflow diagram from Ubuntu server setup to GitHub clone, modern sulfur input files, PATMO preprocessing, build, make, and test run.">
-    <figcaption>
-      The practical path for this lecture: prepare the server, clone PATMO, prepare the modern sulfur cycle case, compile, and run.
-    </figcaption>
+    <img src="{{ '/assets/img/patmo/patmo-server-run-workflow.svg' | relative_url }}" alt="PATMO server run workflow.">
   </figure>
 
   <div class="hero-actions">
