@@ -1,0 +1,18 @@
+{% assign videos = site.data.music_videos | sort: 'published_at' | reverse | uniq: 'bvid' %}
+{% if videos.size > 0 %}
+  <div class="paper-window">
+    <ol class="paper-track" id="music-videos" aria-label="Band interviews and live performances">
+      {% for video in videos %}
+        <li class="paper-card">
+          <a class="paper-cover video-cover" href="{{ video.url | escape }}" draggable="false">
+            <span class="paper-thumb paper-art video-thumb">
+              <img src="{{ video.cover | relative_url | escape }}" alt="" loading="lazy" decoding="async" draggable="false">
+            </span>
+            <span class="paper-label"><span class="paper-title">{{ video.title | escape }}</span></span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% include carousel-nav.html track='music-videos' label='Browse music videos' item='video' %}
+{% endif %}

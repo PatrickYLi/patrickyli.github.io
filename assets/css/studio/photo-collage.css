@@ -17,22 +17,32 @@
   grid-template-columns: minmax(0, 1fr) auto 1.25rem;
   gap: .3rem clamp(1rem, 3vw, 3rem);
   align-items: center;
-  border-top: var(--hairline);
+  border-bottom: var(--hairline);
   padding-block: clamp(1rem, 1.8vw, 1.65rem);
 }
-.home-album:last-child:not([open]) .album-summary-line { border-bottom: var(--hairline); }
+.home-album:first-of-type .album-summary-line,
+.home-album[open] + .home-album .album-summary-line { border-top: var(--hairline); }
 .album-name {
   font: 400 clamp(1.65rem, 2.8vw, 2.7rem)/1.12 var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
   overflow-wrap: anywhere;
+  transition: transform var(--dur-short) var(--ease-out);
 }
 .album-facts { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .6rem; font-size: var(--text-sm); color: var(--color-muted); }
 .album-facts span + span::before { content: "/"; margin-right: .6rem; color: var(--color-rule); }
 .album-toggle, .album-toggle::after { display: block; width: 1.25rem; height: 1px; background: currentColor; }
 .album-toggle::after { content: ""; transform: rotate(90deg); transition: transform var(--dur-short) var(--ease-out); }
 .home-album[open] > .album-summary .album-toggle::after { transform: rotate(0); }
-.album-summary:is(:hover, :focus-visible) .album-toggle { color: var(--color-spec); }
+.album-summary:focus-visible .album-name { transform: translateX(var(--space-xs)); }
+.album-summary:focus-visible .album-toggle { color: var(--color-accent); }
+.album-summary:focus-visible .album-summary-line { border-bottom-color: var(--color-accent); }
+@media (hover: hover) {
+  .album-summary:hover .album-name { transform: translateX(var(--space-xs)); }
+  .album-summary:hover .album-toggle { color: var(--color-accent); }
+  .album-summary:hover .album-summary-line { border-bottom-color: var(--color-accent); }
+}
+.album-summary:active .album-name { transform: translateX(var(--space-2xs)); }
 .album-summary:focus-visible { outline-offset: -2px; }
 
 .collage-stage {
@@ -163,5 +173,6 @@
   text-decoration-color: var(--color-accent);
 }
 @media (prefers-reduced-motion: reduce) {
+  .album-name, .album-toggle::after { transition: none; }
   .collage-scene.is-entering .collage-frame, .collage-scene.is-entering::before { animation: none; }
 }

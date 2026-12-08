@@ -7,7 +7,6 @@ description: Music and video by Patrick Li, on YouTube and Bilibili.
 
 <header class="page-heading">
   <h1>Music</h1>
-  <p class="lead">I play guitar and make music in Tokyo. You can find my recordings and videos on these channels.</p>
 </header>
 
 <div class="channel-list">

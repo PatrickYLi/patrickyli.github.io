@@ -5,10 +5,12 @@ meta-title: Yuanzhe Li (Patrick) | Research, Music and Photos
 description: Atmospheric chemistry research, music and photographs by Yuanzhe Li (Patrick) in Tokyo.
 body_class: home-page
 css:
-  - /assets/css/studio/photo-collage.css?v=68d8cc81
+  - /assets/css/studio/photo-collage.css?v=6588b611
+  - /assets/css/studio/publication-cards.css?v=bba8317c
 js:
   - /assets/js/studio-measure.js
   - /assets/js/photo-collage.js?v=c131e804
+  - /assets/js/publication-cards.js?v=84c54f06
 ---
 <header class="identity">
   <div class="container">
@@ -30,20 +32,20 @@ js:
 </header>
 
 <div class="container">
-  <section class="section-line home-entry" aria-labelledby="research-heading">
+  <section class="section-line home-entry carousel-entry research-entry" aria-labelledby="research-heading">
     <h2 id="research-heading"><a href="{{ '/work/' | relative_url }}">Research</a></h2>
-    <div>
-      <p>Sulfur isotopes, ultraviolet absorption spectra and one-dimensional atmospheric models.</p>
+    <div class="paper-index" data-card-carousel>
+      {% include publication-cards.html %}
       <div class="text-links">
         <a href="{{ '/work/' | relative_url }}#publications">Selected publications</a>
         <a href="{{ '/work/patmo/' | relative_url }}">PATMO course</a>
       </div>
     </div>
   </section>
-  <section class="section-line home-entry" aria-labelledby="music-heading">
+  <section class="section-line home-entry carousel-entry music-entry" aria-labelledby="music-heading">
     <h2 id="music-heading"><a href="{{ '/music/' | relative_url }}">Music</a></h2>
-    <div>
-      <p>Guitar, recordings and video.</p>
+    <div class="paper-index" data-card-carousel>
+      {% include music-cards.html %}
       <div class="text-links">
         <a href="{{ site.data.platforms.youtube.url }}">YouTube</a>
         <a href="{{ site.data.platforms.bilibili.url }}">Bilibili</a>

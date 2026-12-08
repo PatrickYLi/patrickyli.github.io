@@ -1,15 +1,125 @@
 - year: '2026 online'
-  title: Modelling the atmospheric ³⁴S-sulfur budget in a column model under volcanically quiescent conditions
+  published_online: '2026-11-25'
+  title: Modelling the atmospheric ³⁴S–sulfur budget in a column model under volcanically quiescent conditions
   authors: Yuanzhe Li, Juhi Nagori, Kazuki Kamezaki, Narcisa Nechita-Bândă, Sebastian Oscar Danielache, Masumi Shinkai, Thomas Röckmann and Maarten Krol
   journal: 'Environmental Science: Atmospheres'
   doi: 10.1039/D6EA00082G
+  graphical_abstract:
+    image: /assets/img/publications/sulfur-budget.png
+    preview: /assets/img/publications/sulfur-budget-preview.webp
+    width: 1888
+    height: 944
+    alt: Sulfur transfer from COS to stratospheric sulfate, beside modeled vertical δ³⁴S profiles for COS and sulfate.
+  abstract:
+    - >-
+      Carbonyl sulfide (COS) is the most abundant sulfur gas in the atmosphere and is considered an
+      important precursor of stratospheric sulfate aerosols (SSA) during volcanically quiescent
+      periods. Tropospheric COS and SSA isotope budgets remain poorly constrained, as does the
+      contribution of COS to SSA formation. Here, we use an isotope-enabled one-dimensional
+      atmospheric column model to quantify the atmospheric budgets of COS, SO₂, and sulfate, and to
+      trace the propagation of sulfur isotopic signatures from surface emissions to the stratosphere.
+      This framework explicitly resolves ³²S- and ³⁴S-bearing sulfur species and provides a
+      process-based constraint on the COS–SSA linkage.
+    - >-
+      The model reproduces the observed surface COS mixing ratio of approximately 500 pptv and yields
+      a tropospheric COS isotopic composition consistent with reported δ³⁴S values of 10–14‰. The
+      simulated net flux of COS into the stratosphere is approximately 41.6 Gg S per year, where COS
+      is converted to SO₂ and subsequently to sulfate. Under the present model assumptions, net
+      chemical production of stratospheric sulfate is approximately 53.6 Gg S per year, with COS
+      degradation accounting for approximately 77.5% of this production. Simulated sulfate δ³⁴S
+      values at 18–19 km range from approximately 1.4 to 2.0‰, below the historical background
+      estimate of 2.6 ± 0.3‰ reported for SSA during volcanic quiescence.
+    - >-
+      Tropospheric COS δ³⁴S is mainly controlled by the balance between surface emissions, chemical
+      production from CS₂ and DMS, and biospheric uptake. In contrast, the positive δ³⁴S gradient in
+      the stratosphere is generated primarily by COS photochemical loss and subsequent isotopic
+      transfer from COS to SO₂ and sulfate. Sensitivity experiments demonstrate that stratospheric
+      isotopic enrichment is directly controlled by in situ photochemical fractionation of COS,
+      whereas surface emissions and biospheric uptake set the initial isotopic composition of COS
+      entering the stratosphere. Suppressing COS pathways lowers the modeled stratospheric SO₂ and
+      sulfate δ³⁴S, although this diagnostic includes artificial sulfur removal. The response
+      illustrates the influence of these pathways under the prescribed model conditions but does not
+      independently constrain the atmospheric COS contribution to SSA. Additional measurements of
+      stratospheric COS isotopologues, COS photolysis fractionation, and SSA sulfur isotopic
+      composition are required to reduce the remaining uncertainties.
 - year: '2025'
+  published_online: '2025-06-22'
   title: CS₂ absorption cross-sections measurement in 280–360 nm region using least absolute deviation method
   authors: Yuanzhe Li, Sebastian Oscar Danielache, Shinkoh Nanbu and Yuichiro Ueno
   journal: Journal of Quantitative Spectroscopy and Radiative Transfer
   doi: 10.1016/j.jqsrt.2025.109569
+  typographic_cover:
+    label: 280–360 nm
+    lines: [CS₂, Spectrum]
+    alt: Typographic cover for the CS₂ spectrum paper, with the wavelength range 280–360 nm on a twelve-column grid.
+  abstract:
+    - >-
+      We present ultraviolet absorption cross-sections of carbon disulfide (CS₂) in the 280–360 nm
+      region at a resolution of 1 cm⁻¹. A novel algorithm, based on least absolute deviation (LAD)
+      linear regression, was employed to calculate the cross-sections, achieving approximately 10 %
+      error in the high signal-to-noise (SNR) band region. The proposed algorithm is broadly
+      applicable to spectral calculations requiring high resolution and accuracy. Compared to
+      existing data, which are predominantly low-resolution or incomplete, our measurements
+      significantly enhance data quality, particularly in the band region with wavelengths longer
+      than 320 nm, where solar radiation reaches the Earth’s surface. Additionally, we introduce a
+      novel CS₂ photoexcitation reaction rate constant, J, under average global solar irradiance
+      conditions. Furthermore, the propagated errors in the J values derived from the newly reported
+      spectra have been reduced by two orders of magnitude, significantly enhancing the reliability
+      of our measurements.
 - year: '2024'
+  published_online: '2024-09-13'
+  title: High-Resolution UV Absorption Cross-Section Measurements of ³²S, ³³S, ³⁴S, and ³⁶S Sulfur Dioxide for the B̃¹B₁−X̃¹A₁ Absorption Band
+  authors: Yuanzhe Li, Sebastian O. Danielache, Yoshiaki Endo, Shinkoh Nanbu and Yuichiro Ueno
+  journal: ACS Earth and Space Chemistry
+  doi: 10.1021/acsearthspacechem.4c00147
+  graphical_abstract:
+    image: /assets/img/publications/so2-uv.png
+    preview: /assets/img/publications/so2-uv-preview.webp
+    width: 1950
+    height: 1050
+    alt: SO₂ absorption spectra of four sulfur isotopologues and a comparison of ³³E and ³⁶E isotope effects over an illustrated volcanic landscape.
+  abstract:
+    - >-
+      We report newly measured high-resolution and high-precision ultraviolet absorption cross-sections
+      of ³²SO₂, ³³SO₂, ³⁴SO₂, and ³⁶SO₂ for the B̃¹B₁−X̃¹A₁ band over the wavelength range of
+      240 to 320 nm at a resolution of 0.4 cm⁻¹. The resolution was improved 20 times compared to that
+      in a previous study. A least absolute deviation linear regression method was applied to calculate
+      cross-sections and derived spectral errors from a set of measurements recorded at a wide range of
+      pressures to ensure the optimal signal-to-noise ratio at all wavelengths. Based on this analysis,
+      error bars on the measured cross-sections ranged between 3 and 10%. The overall features of
+      measured cross-sections, such as peak positions of the isotopologues, are consistent with previous
+      studies. We provide improved spectral data for studying sulfur mass-independent fraction (S-MIF)
+      signatures during SO₂ photoexcitation. Our spectral measurements predict that SO₂ photoexcitation
+      produces S-MIF enrichment factors ³³E = −0.9 ± 0.2‰ and ³⁶E = −3.8 ± 0.4‰ (where ³³E and ³⁶E
+      are 1000 × [ln(³³J/³²J) − 0.515 ln(³⁴J/³²J)] ‰ and 1000 × [ln(³⁶J/³²J) − 1.90 ln(³⁴J/³²J)] ‰,
+      and ³ˣJ is the ³ˣSO₂ photoexcitation rate constant). Based on this new result, we found that
+      calculated SO₂ photoexcitation isotope effects are smaller than previously thought and generally
+      do not match photoexcitation experimental observations supporting the hypothesis of an intersystem
+      crossing origin of MIF on those experiments.
+- year: '2024'
+  published_online: '2024-08-03'
   title: Photo-oxidation pathway as a potential CS₂ sink in the atmosphere
   authors: Yuanzhe Li, Kazuki Kamezaki and Sebastian Oscar Danielache
   journal: Geochemical Journal
   doi: 10.2343/geochemj.GJ24014
+  graphical_abstract:
+    image: /assets/img/publications/cs2-photo-oxidation.png
+    preview: /assets/img/publications/cs2-photo-oxidation-preview.webp
+    width: 800
+    height: 600
+    alt: Illustrated atmospheric CS₂ reaction pathways linking photoexcitation and oxidation to COS and SO₂.
+  abstract:
+    - >-
+      A 1D model of the CS₂ reaction network with the addition of the photo-oxidation pathway has
+      been developed and quantitatively studied. The reaction pathway analysis focusing on the sulfur
+      element was applied to determine the importance of the photo-oxidation pathway in the
+      atmospheric CS₂ sink resulting in a 15.8% of sulfur in the CS₂ reaction network passes through
+      the photo-oxidation pathway under a global average solar radiation conditions and ranging from
+      8.1% to 18% depending on the irradiance intensity. The concentration of COS and SO₂, the main
+      products of CS₂ atmospheric oxidation, changed slightly from the sulfur cycle developed with
+      the updated CS₂ reaction network. 7.4% of the COS comes from the new pathway and a total of
+      40.9% of COS comes from the conversion of CS₂. A sulfur budget for the main species in the
+      sulfur cycle was constructed, and the CS₂ lifetime was estimated to be 2–3 days. The newly
+      added photo-oxidation pathway plays an moderate role in the CS₂ reaction network and has a high
+      variability under specific geochemical conditions. The results of this report should be taken
+      as an incentive for 3D climate-chemistry models to account for local COS sources.

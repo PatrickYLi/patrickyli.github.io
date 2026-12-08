@@ -5,9 +5,8 @@ permalink: /work/
 description: Publications, student lectures and technical guides on atmospheric sulfur chemistry and the PATMO model.
 ---
 
-<header class="page-heading">
+<header class="page-heading page-heading-compact">
   <h1>Research</h1>
-  <p class="lead">I use spectroscopy and atmospheric modelling to study how sulfur gases react and how their isotope signatures change.</p>
 </header>
 
 <section id="publications" class="catalogue-section" aria-labelledby="publications-heading">
