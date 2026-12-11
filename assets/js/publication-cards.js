@@ -123,7 +123,7 @@
     }
 
     function pauseForScroll() {
-      readers?.close();
+      readers?.close({immediate: true});
       deferSettling();
     }
 
@@ -237,17 +237,16 @@
         pending = null;
       }
 
-      function close({restoreFocus = false, suppressHover = false} = {}) {
-        cancelDwell();
-        if (!active) return;
-        const {cover, original, reader} = active;
+      function finishClose() {
+        const {cover, original, reader, exit} = active;
         active = null;
         if (reader.hidePopover) reader.hidePopover();
         else reader.hidden = true;
+        reader.removeAttribute('data-motion');
+        reader.removeAttribute('data-folded');
         cover.setAttribute('aria-expanded', 'false');
         original.setAttribute('aria-expanded', 'false');
-        if (suppressHover) dismissed = coverUnderMouse() === cover || cover.matches(':hover') ? cover : null;
-        if (restoreFocus) {
+        if (exit?.restoreFocus) {
           if (original !== cover) {
             shiftByLaps(original.getBoundingClientRect().left - cover.getBoundingClientRect().left);
           }
@@ -255,16 +254,38 @@
         }
       }
 
+      function close({restoreFocus = false, suppressHover = false, allowReturn = false, immediate = false} = {}) {
+        cancelDwell();
+        if (!active) return;
+        if (suppressHover) {
+          dismissed = coverUnderMouse() === active.cover || active.cover.matches(':hover') ? active.cover : null;
+        }
+        if (immediate) { finishClose(); return; }
+        if (active.exit && allowReturn) return;
+        const reader = active.reader;
+        const exit = active.exit = {restoreFocus, allowReturn};
+        reader.setAttribute('data-folded', '');
+        if (reducedMotion.matches || !reader.getAnimations) { finishClose(); return; }
+        // A reversed transition cancels its old completion, even on a second quick exit.
+        Promise.allSettled(reader.getAnimations().map(animation => animation.finished)).then(() => {
+          if (active?.exit === exit) finishClose();
+        });
+      }
+
       function positionReader() {
         if (!active) return;
         const {cover, reader} = active;
         const anchor = cover.getBoundingClientRect();
         const viewport = document.documentElement;
+        reader.style.setProperty('--reader-viewport', viewport.clientWidth + 'px');
         const edge = parseFloat(getComputedStyle(reader).getPropertyValue('--reader-margin'));
-        const {width, height} = reader.getBoundingClientRect();
+        // The inner grid always has its reading dimensions, including during a reversal.
+        const content = reader.querySelector('.paper-content');
+        const width = content.offsetWidth + 2 * reader.clientLeft;
+        const height = content.offsetHeight + 2 * reader.clientTop;
         const bottom = viewport.clientHeight - edge;
         if (anchor.bottom <= 0 || anchor.top >= viewport.clientHeight) {
-          close();
+          close({immediate: true});
           return;
         }
         const railBox = rail.getBoundingClientRect();
@@ -276,13 +297,32 @@
         const below = bottom - anchor.bottom;
         const above = anchor.top - edge;
         const y = below + 4 >= height || below >= above ? anchor.bottom - 4 : anchor.top + 4 - height;
-        reader.style.setProperty('--reader-left', Math.max(edge, Math.min(x, viewport.clientWidth - edge - width)) + 'px');
-        reader.style.setProperty('--reader-top', Math.max(edge, Math.min(y, bottom - height)) + 'px');
+        const left = Math.max(edge, Math.min(x, viewport.clientWidth - edge - width));
+        const top = Math.max(edge, Math.min(y, bottom - height));
+        const coverTop = Math.max(0, anchor.top);
+        const setPx = (name, value) => reader.style.setProperty(name, value + 'px');
+        setPx('--reader-left', left);
+        setPx('--reader-top', top);
+        setPx('--cover-x', leftEdge - left);
+        setPx('--cover-y', coverTop - top);
+        setPx('--cover-width', Math.max(1, rightEdge - leftEdge));
+        setPx('--cover-height', Math.min(anchor.bottom, viewport.clientHeight) - coverTop);
+        const plate = reader.querySelector('.paper-plate');
+        if (plate) {
+          const thumb = cover.querySelector('.paper-thumb').getBoundingClientRect();
+          setPx('--plate-x', thumb.left - leftEdge - reader.clientLeft - plate.offsetLeft);
+          setPx('--plate-y', thumb.top - coverTop - reader.clientTop - plate.offsetTop);
+          reader.style.setProperty('--plate-scale', thumb.width / plate.offsetWidth);
+        }
       }
 
       function open(cover, mode) {
-        if (active?.cover === cover) return;
-        close();
+        if (active?.cover === cover) {
+          active.exit = null;
+          active.reader.removeAttribute('data-folded');
+          return;
+        }
+        close({immediate: true});
         dismissed = null;
         const id = cover.getAttribute('aria-controls');
         const reader = document.getElementById(id);
@@ -295,7 +335,15 @@
         reader.querySelector('.paper-abstract').scrollTop = 0;
         silentOffset = rail.scrollLeft;
         positionReader();
-        if (mode === 'keyboard' && active) reader.focus({preventScroll: true});
+        if (!active) return;
+        if (!reducedMotion.matches) {
+          reader.setAttribute('data-folded', '');
+          // Establish the thumbnail geometry before enabling the trip to the reading position.
+          reader.getBoundingClientRect();
+        }
+        reader.setAttribute('data-motion', '');
+        reader.removeAttribute('data-folded');
+        if (mode === 'keyboard') reader.focus({preventScroll: true});
       }
 
       function coverUnderMouse() {
@@ -317,9 +365,10 @@
 
       function trackMouse(event) {
         if (event.pointerType !== 'mouse' || !hover.matches) return;
-        if (pending && (event.clientX !== point?.x || event.clientY !== point?.y)) cancelDwell();
         point = {x: event.clientX, y: event.clientY};
-        scheduleDwell(event.target.closest('.paper-cover'));
+        const cover = event.target.closest('.paper-cover');
+        if (cover === active?.cover && active.exit?.allowReturn) open(cover, 'hover');
+        scheduleDwell(cover);
       }
 
       function insidePair(target) {
@@ -329,7 +378,7 @@
       function leavePair(event) {
         if (event.pointerType !== 'mouse' || !hover.matches || !active || insidePair(event.relatedTarget)) return;
         if (active.mode === 'keyboard' && active.reader.contains(document.activeElement)) return;
-        close();
+        close({allowReturn: true});
       }
 
       for (const cover of covers) {
@@ -341,6 +390,11 @@
           reader.classList.add('paper-fallback');
           shelf.append(reader);
         }
+        reader.addEventListener('pointerenter', event => {
+          if (event.pointerType === 'mouse' && active?.reader === reader && active.exit?.allowReturn) {
+            open(active.cover, 'hover');
+          }
+        });
         reader.addEventListener('pointerleave', event => {
           if (active?.reader === reader) leavePair(event);
         });
@@ -355,7 +409,7 @@
         const cover = event.target.closest('.paper-cover');
         if (!cover) return;
         event.preventDefault();
-        if (active?.cover === cover) close({suppressHover: true});
+        if (active?.cover === cover && !active.exit) close({suppressHover: true});
         else open(cover, event.detail === 0 ? 'keyboard' : 'pointer');
       });
       rail.addEventListener('pointerout', event => {

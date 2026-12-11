@@ -137,6 +137,28 @@ a:hover { text-decoration-color: var(--color-accent); }
 .redlines .rl-frame, .redlines .rl-near { fill: none; }
 .redlines .rl-near { stroke: color-mix(in oklab, var(--color-spec) 70%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
 .redlines .rl-tag rect { fill: var(--color-paper); }
+.rl-letter :is(.rl-glyph, .rl-rule) { width: var(--glyph-width); }
+.rl-letter .rl-rule { fill: var(--color-spec); }
+.rl-letter .rl-end { transform: translateX(var(--glyph-width)); }
+.rl-letter .rl-mid { transform: translateX(calc(var(--glyph-width) * .5)); }
+@media (prefers-reduced-motion: no-preference) {
+  .rl-letter.is-moving, .rl-letter.is-moving :is(.rl-mid, .rl-end) {
+    transition: transform var(--dur-micro) var(--ease-out);
+  }
+  .rl-letter.is-moving :is(.rl-glyph, .rl-rule) { transition: width var(--dur-micro) var(--ease-out); }
+}
+.draw-rule { position: relative; }
+.draw-rule::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(var(--rule-scale, 0));
+  transform-origin: left;
+  transition: transform var(--dur-short) var(--ease-out);
+  pointer-events: none;
+}
 .section-line { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.3rem; margin-bottom: 1.6rem; }
 .section-line h2 { font-size: clamp(2rem, 3.3vw, 3.25rem); }
 .section-line h2 a, .album-cover-link, .publication h3 a, .work-list h3 a { text-decoration: none; }

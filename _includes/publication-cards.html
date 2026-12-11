@@ -25,24 +25,26 @@
           </span>
         </button>
         <section class="paper-reader" id="{{ reader_id }}" popover="manual" role="dialog" tabindex="-1" aria-labelledby="{{ reader_id }}-title">
-          <header class="paper-head">
-            {% if graphic %}
-              <a class="paper-plate paper-art" href="{{ graphic.image | relative_url }}" target="_blank" rel="noopener" aria-label="Open the full-size graphical abstract in a new tab">{{ artwork }}</a>
-            {% elsif cover %}
-              <div class="paper-plate paper-art">{{ artwork }}</div>
-            {% endif %}
-            <div class="paper-heading">
-              <h3 class="paper-reader-title" id="{{ reader_id }}-title">{{ paper.title | escape }}</h3>
-              <p class="paper-source">{{ paper.journal | escape }} <time datetime="{{ paper.published_online | escape }}">{{ paper.published_online | date: '%Y' }}</time></p>
+          <div class="paper-content">
+            <header class="paper-head">
+              {% if graphic %}
+                <a class="paper-plate paper-art" href="{{ graphic.image | relative_url }}" target="_blank" rel="noopener" aria-label="Open the full-size graphical abstract in a new tab">{{ artwork }}</a>
+              {% elsif cover %}
+                <div class="paper-plate paper-art">{{ artwork }}</div>
+              {% endif %}
+              <div class="paper-heading">
+                <h3 class="paper-reader-title" id="{{ reader_id }}-title">{{ paper.title | escape }}</h3>
+                <p class="paper-source">{{ paper.journal | escape }} <time datetime="{{ paper.published_online | escape }}">{{ paper.published_online | date: '%Y' }}</time></p>
+              </div>
+            </header>
+            <div class="paper-abstract" role="region" aria-label="Abstract" tabindex="0">
+              {% for paragraph in paper.abstract %}<p>{{ paragraph | escape }}</p>{% endfor %}
             </div>
-          </header>
-          <div class="paper-abstract" role="region" aria-label="Abstract" tabindex="0">
-            {% for paragraph in paper.abstract %}<p>{{ paragraph | escape }}</p>{% endfor %}
+            <footer class="paper-actions">
+              <a class="paper-doi" href="https://doi.org/{{ paper.doi | escape }}">Read paper <span aria-hidden="true">↗</span></a>
+              <button type="button" class="paper-close" popovertarget="{{ reader_id }}" popovertargetaction="hide">Close</button>
+            </footer>
           </div>
-          <footer class="paper-actions">
-            <a class="paper-doi" href="https://doi.org/{{ paper.doi | escape }}">Read paper <span aria-hidden="true">↗</span></a>
-            <button type="button" class="paper-close" popovertarget="{{ reader_id }}" popovertargetaction="hide">Close</button>
-          </footer>
         </section>
       </li>
     {% endfor %}

@@ -2,7 +2,7 @@
 {% assign cover = album.photos | where: 'id', album.cover | first | default: album.photos.first %}
 <details class="home-album" name="home-albums"{% if include.expanded %} open{% endif %}>
   <summary class="container album-summary">
-    <span class="album-summary-line">
+    <span class="album-summary-line draw-rule">
       <span class="album-name">{{ album.title | escape }}</span>
       <span class="album-facts">
         <span>{{ album.location | escape }}</span>

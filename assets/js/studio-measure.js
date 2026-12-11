@@ -131,6 +131,21 @@
       }
     }
     const glyphNames = { ' ': 'Space', ',': 'Comma', '.': 'Period' };
+    // One moving group keeps the box, ticks, width label and pinyin on the same letter.
+    const letterLayer = document.createElementNS(NS, 'g');
+    const guides = [0, 1].map(() => make('line', {class: 'rl-guide'}, letterLayer));
+    const marker = make('g', {class: 'rl-letter'}, letterLayer);
+    const box = make('rect', {class: 'rl-glyph'}, marker);
+    const widthRule = make('g', {}, marker);
+    make('rect', {class: 'rl-rule', y: 10.5, height: 1}, widthRule);
+    make('line', {x1: 0, x2: 0, y1: 7, y2: 16}, widthRule);
+    make('line', {class: 'rl-end', x1: 0, x2: 0, y1: 7, y2: 16}, widthRule);
+    const label = make('g', {class: 'rl-tag rl-mid'}, widthRule);
+    const labelPaper = make('rect', {rx: 1}, label);
+    const labelText = make('text', {y: 11, 'text-anchor': 'middle', 'dominant-baseline': 'central'}, label);
+    const pinyin = make('text', {class: 'rl-pinyin rl-mid', y: -6, 'text-anchor': 'middle', lang: 'zh-Latn-pinyin'}, marker);
+    let lastVerse, lastTop;
+
     const measureGlyph = (glyph) => {
       if (key === glyph) return;
       key = glyph;
@@ -139,19 +154,39 @@
       const em = parseFloat(getComputedStyle(glyph.element).fontSize);
       const top = advance.top + (advance.height - em) / 2;
       const cell = bounds(advance.left, top, advance.right, top + em);
-      const guides = local(glyph.element.closest('blockquote').getBoundingClientRect(), origin);
-      svg.replaceChildren();
-      for (const y of [cell.top, cell.bottom]) {
-        make('line', { class: 'rl-guide', x1: guides.left, x2: guides.right, y1: px(y), y2: px(y) });
+      const verse = glyph.element.closest('[data-measure]');
+      const sameLine = letterLayer.isConnected && verse === lastVerse && Math.abs(top - lastTop) < em / 2;
+      if (!letterLayer.isConnected) svg.replaceChildren(letterLayer);
+      if (!sameLine) {
+        const block = local(verse.closest('blockquote').getBoundingClientRect(), origin);
+        guides.forEach((line, i) => {
+          const y = px(i ? cell.bottom : cell.top);
+          line.setAttribute('x1', block.left);
+          line.setAttribute('x2', block.right);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+        });
       }
-      outline(cell, 'rl-glyph');
-      showWidth(cell, glyphNames[glyph.letter] ?? glyph.letter);
-      if (glyph.pinyin) {
-        make('text', {
-          class: 'rl-pinyin', x: (cell.left + cell.right) / 2, y: cell.top - 6,
-          'text-anchor': 'middle', lang: 'zh-Latn-pinyin'
-        }).textContent = glyph.pinyin;
+      lastVerse = verse;
+      lastTop = top;
+      const width = Math.round(cell.width);
+      marker.classList.toggle('is-moving', sameLine);
+      marker.style.transform = `translate(${px(cell.left)}px, ${px(top)}px)`;
+      const height = Math.max(1, Math.round(em) - 1);
+      marker.style.setProperty('--glyph-width', Math.max(1, width - 1) + 'px');
+      box.setAttribute('height', height);
+      widthRule.setAttribute('transform', `translate(0 ${height})`);
+      pinyin.textContent = glyph.pinyin || '';
+      widthRule.setAttribute('visibility', width >= 3 ? 'visible' : 'hidden');
+      if (labelText.textContent !== String(width)) {
+        labelText.textContent = width;
+        const box = labelText.getBBox();
+        labelPaper.setAttribute('x', box.x - 5);
+        labelPaper.setAttribute('y', box.y - 2);
+        labelPaper.setAttribute('width', box.width + 10);
+        labelPaper.setAttribute('height', box.height + 4);
       }
+      readout.textContent = `${glyphNames[glyph.letter] ?? glyph.letter}, ${width} px wide`;
     };
     const regionSelector = '[data-measure], [data-gap], [data-clear-space]';
     const measureRegion = (el) => {

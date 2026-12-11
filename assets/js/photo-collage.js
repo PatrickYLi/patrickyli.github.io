@@ -131,7 +131,7 @@
     }
   }
 
-  function createPlayer(panel) {
+  function createPlayer(panel, isSelected) {
     const stage = panel.querySelector('.collage-stage');
     const template = panel.querySelector('.collage-photos');
     const photos = Array.from(template.content.querySelectorAll('.collage-frame'), frame => {
@@ -168,7 +168,7 @@
       group.ready = Promise.all(prints.map(print => imageReady(print.image))).then(loaded => {
         group.prints = prints.filter((print, i) => loaded[i]);
         if (!group.prints.length) scene.remove();
-        else if (group.prints.length !== prints.length && panel.open) arrange(group, stage);
+        else if (group.prints.length !== prints.length && isSelected()) arrange(group, stage);
       });
       return group;
     }
@@ -180,7 +180,7 @@
     }
 
     function canPlay() {
-      return play && panel.open && onScreen && !paused && !hovering &&
+      return play && isSelected() && onScreen && !paused && !hovering &&
         !document.hidden && document.activeElement !== stage;
     }
 
@@ -193,12 +193,12 @@
     }
 
     async function advance(automatic = false) {
-      if (!panel.open || document.hidden || (automatic && !canPlay())) return;
+      if (!isSelected() || document.hidden || (automatic && !canPlay())) return;
       clearTimeout(timer);
       const request = ++revision;
       const group = upcoming();
       await group.ready;
-      if (request !== revision || !panel.open || document.hidden || (automatic && !canPlay())) return;
+      if (request !== revision || !isSelected() || document.hidden || (automatic && !canPlay())) return;
 
       queue.shift();
       pending = null;
@@ -220,7 +220,7 @@
     }
 
     function resize() {
-      if (!panel.open) return;
+      if (!isSelected()) return;
       if (current.prints.length) arrange(current, stage);
       if (pending) arrange(pending, stage);
     }
@@ -228,7 +228,7 @@
     function sync() {
       clearTimeout(timer);
       revision++;
-      if (!panel.open || document.hidden) return;
+      if (!isSelected() || document.hidden) return;
       hovering = matchMedia('(any-hover: hover)').matches && stage.matches(':hover');
       resize();
       if (current.prints.length) schedule();
@@ -277,20 +277,85 @@
     return sync;
   }
 
-  const panels = document.querySelectorAll('.home-album');
-  for (const panel of panels) {
-    let player;
-    function toggle() {
-      if (panel.open) {
-        // The name attribute also groups these disclosures when JavaScript is off.
-        for (const other of panels) {
-          if (other !== panel && other.open) other.open = false;
-        }
-        if (!player && panel.querySelector('.collage-photos')) player = createPlayer(panel);
-      }
-      player?.();
+  const panels = [...document.querySelectorAll('.home-album')];
+  const players = new Map();
+  const reveals = new Map();
+  let selected = panels.find(panel => panel.open);
+  let anchorFrame = 0;
+
+  function reveal(panel, expanded, animate) {
+    const figure = panel.querySelector('.photo-collage');
+    const start = panel.open ? figure.getBoundingClientRect().height : 0;
+    reveals.get(panel)?.cancel();
+    reveals.delete(panel);
+    panel.open = true;
+    panel.toggleAttribute('data-closing', !expanded);
+    panel.querySelector('summary').setAttribute('aria-expanded', String(expanded));
+    figure.inert = !expanded;
+    if (expanded && !players.has(panel) && panel.querySelector('.collage-photos')) {
+      players.set(panel, createPlayer(panel, () => selected === panel));
     }
-    panel.addEventListener('toggle', toggle);
-    if (panel.open) toggle();
+    players.get(panel)?.();
+    const end = expanded ? figure.getBoundingClientRect().height : 0;
+    function finish() {
+      panel.open = expanded;
+      panel.removeAttribute('data-closing');
+    }
+    if (!animate || motion.matches || !figure.animate || start === end) { finish(); return; }
+    const effect = figure.animate([{height: start + 'px'}, {height: end + 'px'}], {
+      duration: 300, easing: getComputedStyle(panel).getPropertyValue('--ease-out').trim(), fill: 'both'
+    });
+    reveals.set(panel, effect);
+    effect.onfinish = () => {
+      if (reveals.get(panel) !== effect) return;
+      finish();
+      reveals.delete(panel);
+      effect.cancel();
+    };
   }
+
+  function releaseAnchor() { cancelAnimationFrame(anchorFrame); }
+
+  function select(next, summary) {
+    const prior = selected;
+    if (next === prior) return;
+    releaseAnchor();
+    const top = summary?.getBoundingClientRect().top;
+    selected = next;
+    if (prior) reveal(prior, false, true);
+    if (next) reveal(next, true, true);
+    // The outgoing canvas can be above the clicked row. Keep that row under the pointer.
+    if (top >= 0 && top < document.documentElement.clientHeight) {
+      const follow = () => {
+        const delta = summary.getBoundingClientRect().top - top;
+        if (Math.abs(delta) > 0.5) window.scrollBy({top: delta, behavior: 'instant'});
+        if (reveals.size) anchorFrame = requestAnimationFrame(follow);
+      };
+      follow();
+    }
+  }
+
+  for (const panel of panels) {
+    // Native exclusive details remain available without JS. With motion the old panel
+    // stays rendered until the last frame, but its links and player stop immediately.
+    panel.removeAttribute('name');
+    const summary = panel.querySelector('summary');
+    summary.setAttribute('aria-expanded', String(panel.open));
+    summary.addEventListener('click', event => {
+      event.preventDefault();
+      select(panel === selected ? null : panel, summary);
+    });
+    panel.addEventListener('toggle', () => {
+      if (reveals.has(panel)) return;
+      if (panel.open && panel !== selected) select(panel);
+      else if (!panel.open && panel === selected) select(null);
+    });
+  }
+  if (selected) reveal(selected, true, false);
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(type, releaseAnchor, {passive: true, capture: true});
+  }
+  motion.addEventListener('change', () => {
+    if (motion.matches) for (const effect of reveals.values()) effect.finish();
+  });
 })();
