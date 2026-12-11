@@ -1,0 +1,21 @@
+{% assign graphic = include.paper.graphical_abstract %}
+{% assign cover = include.paper.typographic_cover %}
+{% capture artwork %}
+  {% if graphic %}
+    <img src="{{ graphic.preview | default: graphic.image | relative_url | escape }}" alt="{{ graphic.alt | escape }}" width="{{ graphic.width }}" height="{{ graphic.height }}" loading="lazy" decoding="async" draggable="false">
+  {% elsif cover %}
+    <span class="spectrum-cover" role="img" aria-label="{{ cover.alt | escape }}">
+      <span class="spectrum-label" aria-hidden="true">{{ cover.label | escape }}</span>
+      <span class="spectrum-type" aria-hidden="true">{% for line in cover.lines %}<span>{{ line | escape }}</span>{% endfor %}</span>
+    </span>
+  {% endif %}
+{% endcapture %}
+{% if include.frame %}
+  {% if graphic %}
+    <a class="{{ include.frame }} paper-art" href="{{ graphic.image | relative_url | escape }}" target="_blank" rel="noopener" aria-label="Open the full-size graphical abstract for {{ include.paper.title | escape }} in a new tab">{{ artwork }}</a>
+  {% elsif cover %}
+    <div class="{{ include.frame }} paper-art">{{ artwork }}</div>
+  {% endif %}
+{% else %}
+  {{ artwork }}
+{% endif %}

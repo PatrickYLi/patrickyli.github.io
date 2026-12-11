@@ -3,6 +3,8 @@ layout: default
 title: Research
 permalink: /work/
 description: Publications, student lectures and technical guides on atmospheric sulfur chemistry and the PATMO model.
+css:
+  - /assets/css/studio/publication-cards.css?v=d1df883a
 ---
 
 <header class="page-heading page-heading-compact">
@@ -15,11 +17,12 @@ description: Publications, student lectures and technical guides on atmospheric 
     {% for paper in site.data.publications %}
     <li class="publication">
       <span class="pub-year">{{ paper.year }}</span>
-      <div>
-        <h3><a href="https://doi.org/{{ paper.doi }}">{{ paper.title | escape }}</a></h3>
+      <h3><a href="https://doi.org/{{ paper.doi }}">{{ paper.title | escape }}</a></h3>
+      <div class="pub-details">
         <p class="authors">{{ paper.authors | escape }}</p>
         <p class="pub-source"><cite>{{ paper.journal | escape }}</cite> <a href="https://doi.org/{{ paper.doi }}">{{ paper.doi }}</a></p>
       </div>
+      {% include publication-art.html paper=paper frame="pub-artwork" %}
     </li>
     {% endfor %}
   </ol>

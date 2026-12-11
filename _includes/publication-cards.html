@@ -3,22 +3,10 @@
   <ol class="paper-track" id="research-papers" aria-label="First-author publications">
     {% for group in papers %}
       {% assign paper = group.items.first %}
-      {% assign graphic = paper.graphical_abstract %}
-      {% assign cover = paper.typographic_cover %}
       {% assign reader_id = 'paper-reader-' | append: forloop.index %}
-      {% capture artwork %}
-        {% if graphic %}
-          <img src="{{ graphic.preview | default: graphic.image | relative_url }}" alt="{{ graphic.alt | escape }}" width="{{ graphic.width }}" height="{{ graphic.height }}" loading="lazy" decoding="async" draggable="false">
-        {% elsif cover %}
-          <span class="spectrum-cover" role="img" aria-label="{{ cover.alt | escape }}">
-            <span class="spectrum-label" aria-hidden="true">{{ cover.label | escape }}</span>
-            <span class="spectrum-type" aria-hidden="true">{% for line in cover.lines %}<span>{{ line | escape }}</span>{% endfor %}</span>
-          </span>
-        {% endif %}
-      {% endcapture %}
       <li class="paper-card">
         <button type="button" class="paper-cover" popovertarget="{{ reader_id }}" aria-controls="{{ reader_id }}" aria-haspopup="dialog" aria-label="{{ paper.title | escape }}">
-          <span class="paper-thumb paper-art">{{ artwork }}</span>
+          <span class="paper-thumb paper-art">{% include publication-art.html paper=paper %}</span>
           <span class="paper-label">
             <span class="paper-title">{{ paper.title | escape }}</span>
             <span class="paper-toggle" aria-hidden="true"></span>
@@ -27,11 +15,7 @@
         <section class="paper-reader" id="{{ reader_id }}" popover="manual" role="dialog" tabindex="-1" aria-labelledby="{{ reader_id }}-title">
           <div class="paper-content">
             <header class="paper-head">
-              {% if graphic %}
-                <a class="paper-plate paper-art" href="{{ graphic.image | relative_url }}" target="_blank" rel="noopener" aria-label="Open the full-size graphical abstract in a new tab">{{ artwork }}</a>
-              {% elsif cover %}
-                <div class="paper-plate paper-art">{{ artwork }}</div>
-              {% endif %}
+              {% include publication-art.html paper=paper frame="paper-plate" %}
               <div class="paper-heading">
                 <h3 class="paper-reader-title" id="{{ reader_id }}-title">{{ paper.title | escape }}</h3>
                 <p class="paper-source">{{ paper.journal | escape }} <time datetime="{{ paper.published_online | escape }}">{{ paper.published_online | date: '%Y' }}</time></p>

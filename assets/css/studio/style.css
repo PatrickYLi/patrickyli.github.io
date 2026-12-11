@@ -182,14 +182,20 @@ a:hover { text-decoration-color: var(--color-accent); }
 .catalogue-section + .catalogue-section { margin-top: clamp(3rem, 6vw, 5.5rem); }
 .publication-list { margin: 0; padding: 0; list-style: none; }
 .publication {
-  display: grid; grid-template-columns: minmax(6rem, 15%) minmax(0, 1fr); gap: 1rem;
+  display: grid;
+  grid-template: "year title artwork" auto "year details artwork" 1fr / minmax(5rem, 12%) minmax(0, 1fr) auto;
+  align-items: start; gap: .6rem var(--space-md);
   padding: 1.35rem 0 1.55rem; border-top: var(--hairline);
 }
-.publication h3 { max-width: 55ch; }
-.pub-year { color: var(--color-muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
-.publication .authors { margin-top: .6rem; max-width: 75ch; }
+.publication h3 { grid-area: title; max-width: 55ch; }
+.pub-year { grid-area: year; color: var(--color-muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.pub-details { grid-area: details; min-width: 0; }
+.publication .authors { max-width: 75ch; }
 .pub-source { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .35rem; font-size: .9rem; color: var(--color-muted); }
 .pub-source a { overflow-wrap: anywhere; }
+.pub-artwork { grid-area: artwork; width: clamp(11rem, 21vw, 17rem); aspect-ratio: 1.85; border: var(--hairline); }
+a.pub-artwork { cursor: zoom-in; }
+a.pub-artwork:is(:hover, :focus-visible) { border-color: var(--color-accent); }
 .work-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
 .work-list article { border-top: var(--hairline); padding: 1.2rem 0; }
 .work-list .cap { margin: 0 0 .5rem; }
@@ -230,7 +236,8 @@ a:hover { text-decoration-color: var(--color-accent); }
   .nav__links { gap: clamp(.65rem, 2.75vw, 1.4rem); }
   .work-list, .album-index { grid-template-columns: minmax(0,1fr); }
   .spread { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem; }
-  .publication { grid-template-columns: minmax(0,1fr); gap: .45rem; }
+  .publication { grid-template: "year year" auto "title title" auto "details artwork" auto / minmax(0, 1fr) auto; gap: .45rem var(--space-md); }
+  .pub-artwork { width: clamp(6rem, 29vw, 10rem); }
   .work-list { gap: .4rem; }
   .foot__in { align-items: flex-start; flex-direction: column; }
 }
