@@ -8,6 +8,14 @@ On this Mac, open `scripts/preview.command`. It builds the site using the instal
 
 On a fresh checkout, install the gems with `bundle install`. To build without starting a server, run `bundle exec jekyll build`. The publishable files are in `_site/`. Run `python3 scripts/file_preview.py` to also create a copy that opens from Finder at `_preview/index.html`.
 
+## Music video archive
+
+`/music/` lists public uploads from Bilibili account 5894810. The **Sync Bilibili video archive** workflow checks the newest page every 15 minutes and checks the entire archive daily at 03:47 Tokyo time. It uses the [UAPI public upload feed](https://uapis.cn/docs/api-reference/get-social-bilibili-archives). Dates on the page use Tokyo time. The home page has its own curated selection in `_data/music_videos.yml`.
+
+To refresh the full archive locally, run `python3 scripts/sync_bilibili.py --full`. On GitHub, **Run workflow** performs the same check. A verified change updates `_data/bilibili_archive.json` and requests a Pages build. An incomplete response leaves the last verified list available.
+
+GitHub may delay scheduled runs and pauses them after 60 days without activity in a public repository. You can re-enable the workflow from the Actions tab. [GitHub schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
 ## Add a photo album
 
 1. Put JPEGs with numbered filenames in a folder such as `_originals/tokyo/`. The numeric suffix sets their order.

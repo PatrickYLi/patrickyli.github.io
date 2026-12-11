@@ -1,0 +1,72 @@
+name: Sync Bilibili video archive
+
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/sync-bilibili.yml'
+      - 'scripts/sync_bilibili.py'
+
+concurrency:
+  group: bilibili-public-archive
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pages: write
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            _data
+            scripts
+
+      - name: Check public uploads
+        env:
+          FULL_CHECK: ${{ github.event_name != 'schedule' || github.event.schedule == '47 18 * * *' }}
+        run: |
+          if [[ "$FULL_CHECK" == "true" ]]; then
+            python3 scripts/sync_bilibili.py --full
+          else
+            python3 scripts/sync_bilibili.py
+          fi
+
+      - name: Publish a changed catalogue
+        id: publish
+        run: |
+          if git diff --quiet -- _data/bilibili_archive.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- _data/bilibili_archive.json
+          git commit -m 'Refresh public Bilibili video archive'
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild Pages when the published archive is behind
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.publish.outputs.changed }}
+        run: |
+          if [[ "$CHANGED" != "true" ]]; then
+            revision=$(python3 -c 'import json; print(json.load(open("_data/bilibili_archive.json"))["revision"])')
+            curl --fail --silent --show-error --location --max-time 30 --retry 1 \
+              "https://patrickyli.github.io/music/?revision=$revision" --output "$RUNNER_TEMP/music.html"
+            if grep -Fq "data-archive-revision=\"$revision\"" "$RUNNER_TEMP/music.html"; then
+              exit 0
+            fi
+          fi
+          gh api --silent --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

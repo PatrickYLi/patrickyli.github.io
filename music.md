@@ -2,21 +2,59 @@
 layout: default
 title: Music
 permalink: /music/
-description: Music and video by Patrick Li, on YouTube and Bilibili.
+description: Browse Patrick Li’s public Bilibili video archive by year or find a performance by title.
+css:
+  - /assets/css/studio/music-archive.css
+js:
+  - /assets/js/music-archive.js
 ---
 
-<header class="page-heading">
+{% assign archive = site.data.bilibili_archive %}
+{% assign years = archive.videos | group_by_exp: 'video', 'video.published_on | slice: 0, 4' %}
+
+<header class="page-heading music-heading">
   <h1>Music</h1>
+  <nav class="text-links" aria-label="Music channels">
+    <a href="{{ site.data.platforms.youtube.url | escape }}">YouTube</a>
+    <a href="{{ site.data.platforms.bilibili.url | escape }}">Bilibili</a>
+  </nav>
 </header>
 
-<div class="channel-list">
-  <a class="channel" href="{{ site.data.platforms.youtube.url }}">
-    <h2>YouTube</h2><span>@PatrickYLi</span>
-  </a>
-  <a class="channel" href="{{ site.data.platforms.bilibili.url }}">
-    <h2>Bilibili</h2><span lang="zh">哔哩哔哩</span>
-  </a>
-</div>
+<section class="catalogue-section music-archive" aria-labelledby="archive-title" data-archive-revision="{{ archive.revision | escape }}">
+  <div class="section-line archive-heading">
+    <h2 id="archive-title">Video archive</h2>
+    <span class="cap" data-archive-count aria-live="polite" aria-atomic="true">{{ archive.videos.size }} videos</span>
+  </div>
+  {% if years.size > 0 %}
+  <div class="archive-tools">
+    <nav class="archive-years" aria-label="Jump to year">
+      {% for year in years %}<a href="#videos-{{ year.name }}">{{ year.name }}</a>{% endfor %}
+    </nav>
+    <label class="archive-search" hidden>
+      <span class="visually-hidden">Search video titles</span>
+      <input type="search" placeholder="Search video titles" aria-controls="archive-results">
+    </label>
+  </div>
+  <div id="archive-results">
+    {% for year in years %}
+    <section class="archive-year" id="videos-{{ year.name }}" aria-labelledby="year-{{ year.name }}">
+      <h3 id="year-{{ year.name }}">{{ year.name }}</h3>
+      <ul class="archive-grid">
+        {% for video in year.items %}
+        <li>
+          <a class="archive-card draw-rule" href="https://www.bilibili.com/video/{{ video.bvid | escape }}/">
+            <span class="archive-cover"><img src="{{ video.cover | escape }}@480w.webp" srcset="{{ video.cover | escape }}@480w.webp 480w, {{ video.cover | escape }}@720w.webp 720w" sizes="(max-width: 40rem) 46vw, (max-width: 68rem) 30vw, 22vw" alt="" width="480" height="270" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="archive-card-title" dir="auto">{{ video.title | escape }}</span>
+            <span class="archive-facts"><time datetime="{{ video.published_on }}">{{ video.published_on | replace: '-', '.' }}</time><span>{{ video.duration | escape }}</span></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
 
 {% assign releases = site.music | where_exp: 'item', "item.status != 'Test entry'" | sort: 'date' | reverse %}
 {% if releases.size > 0 %}
