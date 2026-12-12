@@ -2,14 +2,15 @@
    MIT license: ../css/studio/LICENSE.txt */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
+  const type = document.createElement('canvas').getContext('2d');
 
   /* The measuring tool: point at a letter or a block on the sheet to see its redlines */
-  const trim = document.querySelector('[data-trim]');
-  if (trim) {
+  for (const trim of document.querySelectorAll('[data-trim]')) {
     const svg = trim.querySelector('.redlines');
     const readout = trim.querySelector('[data-readout]');
-    const hint = matchMedia('(hover: none)').matches ? 'Tap text or a gap to measure' : 'Point at text or a gap to measure';
-    readout.textContent = hint;
+    const hint = trim.querySelector('.measure-hint');
+    const signature = trim.querySelector('.signature-word');
+    const compact = matchMedia('(hover: none), (max-width: 32rem)');
     let key = null;
     let pending = null;
 
@@ -33,7 +34,7 @@
       make('line', { x1, y1: Y, x2, y2: Y });
       make('line', { x1: px(x1), y1: Y - 4, x2: px(x1), y2: Y + 5 });
       make('line', { x1: px(x2), y1: Y - 4, x2: px(x2), y2: Y + 5 });
-      tag((x1 + x2) / 2, Y, text);
+      if (text != null) tag((x1 + x2) / 2, Y, text);
     };
     const vdim = (y1, y2, x, text = Math.round(y2 - y1)) => {
       if (Math.abs(y2 - y1) < 3) return;
@@ -41,7 +42,7 @@
       make('line', { x1: X, y1, x2: X, y2 });
       make('line', { x1: X - 4, y1: px(y1), x2: X + 5, y2: px(y1) });
       make('line', { x1: X - 4, y1: px(y2), x2: X + 5, y2: px(y2) });
-      tag(X, (y1 + y2) / 2, text);
+      if (text != null) tag(X, (y1 + y2) / 2, text);
     };
     const bounds = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top });
     const local = (r, o) => bounds(r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top);
@@ -49,12 +50,11 @@
       class: className, x: px(r.left), y: px(r.top),
       width: Math.max(0, Math.round(r.width) - 1), height: Math.max(0, Math.round(r.height) - 1)
     });
-    const clear = () => { svg.replaceChildren(); key = null; readout.textContent = hint; };
-
-    const showWidth = (r, label) => {
-      hdim(r.left, r.right, r.bottom + 10);
-      readout.textContent = `${label}, ${Math.round(r.width)} px wide`;
-    };
+    function clear() {
+      key = null;
+      pending = null;
+      trim.classList.remove('is-measuring');
+    }
 
     const measureClearSpace = (frame, origin) => {
       const outer = local(frame.getBoundingClientRect(), origin);
@@ -63,15 +63,16 @@
         Math.min(...text.map(r => r.left)), Math.min(...text.map(r => r.top)),
         Math.max(...text.map(r => r.right)), Math.max(...text.map(r => r.bottom))
       );
-      outline(outer, 'rl-frame');
       outline(inner, 'rl-near');
       const midX = (inner.left + inner.right) / 2;
       const midY = (inner.top + inner.bottom) / 2;
-      hdim(outer.left, inner.left, midY);
-      hdim(inner.right, outer.right, midY);
-      vdim(outer.top, inner.top, midX);
-      vdim(inner.bottom, outer.bottom, midX);
-      readout.textContent = 'Quote margins in pixels';
+      const side = Math.round(inner.left - outer.left);
+      const label = side >= 42 ? side : null;
+      hdim(outer.left + 4, inner.left - 4, midY, label);
+      hdim(inner.right + 4, outer.right - 4, midY, label);
+      vdim(outer.top + 4, inner.top - 4, midX, Math.round(inner.top - outer.top));
+      vdim(inner.bottom + 4, outer.bottom - 4, midX, Math.round(outer.bottom - inner.bottom));
+      readout.textContent = label == null ? `Side margins, ${side} px` : 'Quote margins in pixels';
     };
 
     const measureGap = (gap, origin) => {
@@ -80,10 +81,10 @@
       outline(first, 'rl-near');
       outline(next, 'rl-near');
       if (next.top >= first.bottom) {
-        vdim(first.bottom, next.top, (first.left + first.right) / 2);
+        vdim(first.bottom + 4, next.top - 4, (first.left + first.right) / 2, null);
         readout.textContent = `Line gap, ${Math.round(next.top - first.bottom)} px`;
       } else {
-        hdim(first.right, next.left, first.bottom + 10);
+        hdim(first.right + 4, next.left - 4, (first.top + first.bottom) / 2, null);
         readout.textContent = `Phrase gap, ${Math.round(next.left - first.right)} px`;
       }
     };
@@ -93,7 +94,7 @@
       const R = local(el.getBoundingClientRect(), o);
       outline(R, 'rl-box');
       if (el.hasAttribute('data-width-only')) {
-        showWidth(R, el.dataset.measure);
+        readout.textContent = `${el.dataset.measure}, ${Math.round(R.width)} px wide`;
         return;
       }
       const others = [...trim.querySelectorAll('[data-measure]')]
@@ -117,6 +118,7 @@
 
     // Live DOM ranges follow font loading and line wraps without splitting the selectable text.
     const glyphs = [];
+    const runs = [];
     for (const element of trim.querySelectorAll('[data-letters]')) {
       const text = element.firstChild;
       if (!text || text.nodeType !== Node.TEXT_NODE) continue;
@@ -129,69 +131,120 @@
         range.setEnd(text, offset);
         glyphs.push({ element, letter, range, pinyin: readings[index] });
       }
+      // A zero-height inline block rests on the actual baseline, even with fallback CJK fonts.
+      const probe = document.createElement('span');
+      probe.className = 'type-baseline';
+      probe.setAttribute('aria-hidden', 'true');
+      element.append(probe);
+      runs.push({element, probe, last: glyphs[glyphs.length - 1].range});
+    }
+
+    // A range gives the typeset origin, including kerning and negative tracking.
+    // The outline can start inside that range and finish beyond its right edge.
+    function layoutSignature(baseline, em) {
+      const origin = trim.getBoundingClientRect();
+      const y = baseline - origin.top;
+      trim.style.setProperty('--baseline', y + 'px');
+      for (const glyph of glyphs) {
+        const advance = local(glyph.range.getBoundingClientRect(), origin);
+        const ink = type?.measureText(glyph.letter);
+        glyph.ink = ink?.actualBoundingBoxRight > 0
+          ? bounds(advance.left - ink.actualBoundingBoxLeft, y - ink.actualBoundingBoxAscent,
+                   advance.left + ink.actualBoundingBoxRight, y + ink.actualBoundingBoxDescent)
+          : bounds(advance.left, y - .8 * em, advance.right, y);
+      }
+      // Share the gap between neighbouring outlines, including overhanging serifs.
+      glyphs.forEach((glyph, index) => {
+        const next = glyphs[index + 1];
+        glyph.hitEnd = next ? (glyph.ink.right + next.ink.left) / 2
+          : Math.max(glyph.ink.right, signature.getBoundingClientRect().right - origin.left);
+      });
+    }
+
+    function layout() {
+      // A hidden tab or a temporarily collapsed preview has no usable font metrics.
+      if (!trim.clientWidth) return;
+      clear();
+      if (hint) hint.textContent = compact.matches ? 'Tap a character' : 'Point at a character to measure';
+      if (signature) {
+        const available = signature.getBoundingClientRect().width;
+        const width = runs[0].element.getBoundingClientRect().width;
+        if (!available || !width) return;
+        if (Math.abs(width - available) > .25) {
+          const size = parseFloat(getComputedStyle(signature).fontSize) * available / width;
+          trim.style.setProperty('--signature-size', size + 'px');
+        }
+      }
+      for (const run of runs) {
+        const baseline = run.probe.getBoundingClientRect().top;
+        run.baselineOffset = baseline - run.last.getBoundingClientRect().top;
+        const style = getComputedStyle(run.element);
+        run.em = parseFloat(style.fontSize);
+        if (type) type.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        if (signature) layoutSignature(baseline, run.em);
+        else run.ink = type?.measureText(run.element.firstChild.data);
+      }
     }
     const glyphNames = { ' ': 'Space', ',': 'Comma', '.': 'Period' };
-    // One moving group keeps the box, ticks, width label and pinyin on the same letter.
+    // The caption carries the width. Leave the space below the glyph clear.
     const letterLayer = document.createElementNS(NS, 'g');
-    const guides = [0, 1].map(() => make('line', {class: 'rl-guide'}, letterLayer));
+    const guide = signature ? null : make('path', {class: 'rl-guide'}, letterLayer);
     const marker = make('g', {class: 'rl-letter'}, letterLayer);
-    const box = make('rect', {class: 'rl-glyph'}, marker);
-    const widthRule = make('g', {}, marker);
-    make('rect', {class: 'rl-rule', y: 10.5, height: 1}, widthRule);
-    make('line', {x1: 0, x2: 0, y1: 7, y2: 16}, widthRule);
-    make('line', {class: 'rl-end', x1: 0, x2: 0, y1: 7, y2: 16}, widthRule);
-    const label = make('g', {class: 'rl-tag rl-mid'}, widthRule);
-    const labelPaper = make('rect', {rx: 1}, label);
-    const labelText = make('text', {y: 11, 'text-anchor': 'middle', 'dominant-baseline': 'central'}, label);
-    const pinyin = make('text', {class: 'rl-pinyin rl-mid', y: -6, 'text-anchor': 'middle', lang: 'zh-Latn-pinyin'}, marker);
-    let lastVerse, lastTop;
+    make('rect', {class: 'rl-glyph'}, marker);
+    const pinyin = make('text', {class: 'rl-pinyin', y: -10, 'text-anchor': 'middle', lang: 'zh-Latn-pinyin'}, marker);
+    let lastVerse, lastBaseline;
+
+    function drawGuides(verse, origin, advance, baseline) {
+      const block = local(trim.querySelector('.proof-caption').getBoundingClientRect(), origin);
+      const range = document.createRange();
+      range.selectNodeContents(verse);
+      const middle = origin.top + (advance.top + advance.bottom) / 2;
+      let start = advance.left, end = advance.right;
+      for (const rect of range.getClientRects()) {
+        if (!rect.width || rect.top > middle || rect.bottom <= middle) continue;
+        start = Math.min(start, rect.left - origin.left);
+        end = Math.max(end, rect.right - origin.left);
+      }
+      // Two short baseline extensions never pass through the verse or the moving box.
+      const left = start - 12 > block.left ? `M${block.left} ${px(baseline)}H${start - 12}` : '';
+      const right = end + 12 < block.right ? `M${end + 12} ${px(baseline)}H${block.right}` : '';
+      guide.setAttribute('d', left + right);
+    }
 
     const measureGlyph = (glyph) => {
       if (key === glyph) return;
-      key = glyph;
       const origin = trim.getBoundingClientRect();
       const advance = local(glyph.range.getBoundingClientRect(), origin);
-      const em = parseFloat(getComputedStyle(glyph.element).fontSize);
-      const top = advance.top + (advance.height - em) / 2;
-      const cell = bounds(advance.left, top, advance.right, top + em);
+      const run = runs.find(item => item.element === glyph.element);
+      const baseline = advance.top + run.baselineOffset;
+      const top = advance.top + (advance.height - run.em) / 2;
+      // A common height per verse leaves room for descenders such as g and y.
+      const cell = glyph.ink || (run.ink?.actualBoundingBoxAscent > 0
+        ? bounds(advance.left, baseline - run.ink.actualBoundingBoxAscent,
+                 advance.right, baseline + run.ink.actualBoundingBoxDescent)
+        : bounds(advance.left, top, advance.right, top + run.em));
       const verse = glyph.element.closest('[data-measure]');
-      const sameLine = letterLayer.isConnected && verse === lastVerse && Math.abs(top - lastTop) < em / 2;
+      const sameLine = key && letterLayer.isConnected && verse === lastVerse && Math.abs(baseline - lastBaseline) < run.em / 2;
+      key = glyph;
+      trim.classList.add('is-measuring');
       if (!letterLayer.isConnected) svg.replaceChildren(letterLayer);
-      if (!sameLine) {
-        const block = local(verse.closest('blockquote').getBoundingClientRect(), origin);
-        guides.forEach((line, i) => {
-          const y = px(i ? cell.bottom : cell.top);
-          line.setAttribute('x1', block.left);
-          line.setAttribute('x2', block.right);
-          line.setAttribute('y1', y);
-          line.setAttribute('y2', y);
-        });
-      }
+      if (guide && !sameLine) drawGuides(verse, origin, advance, baseline);
       lastVerse = verse;
-      lastTop = top;
+      lastBaseline = baseline;
       const width = Math.round(cell.width);
+      const pad = signature ? 2 : 1;
       marker.classList.toggle('is-moving', sameLine);
-      marker.style.transform = `translate(${px(cell.left)}px, ${px(top)}px)`;
-      const height = Math.max(1, Math.round(em) - 1);
-      marker.style.setProperty('--glyph-width', Math.max(1, width - 1) + 'px');
-      box.setAttribute('height', height);
-      widthRule.setAttribute('transform', `translate(0 ${height})`);
+      marker.style.transform = `translate(${Math.floor(cell.left) - pad + .5}px, ${Math.floor(cell.top) - 2.5}px)`;
+      marker.style.setProperty('--glyph-width', Math.ceil(cell.right) - Math.floor(cell.left) + 2 * pad - 1 + 'px');
+      marker.style.setProperty('--glyph-height', Math.ceil(cell.bottom) - Math.floor(cell.top) + 5 + 'px');
       pinyin.textContent = glyph.pinyin || '';
-      widthRule.setAttribute('visibility', width >= 3 ? 'visible' : 'hidden');
-      if (labelText.textContent !== String(width)) {
-        labelText.textContent = width;
-        const box = labelText.getBBox();
-        labelPaper.setAttribute('x', box.x - 5);
-        labelPaper.setAttribute('y', box.y - 2);
-        labelPaper.setAttribute('width', box.width + 10);
-        labelPaper.setAttribute('height', box.height + 4);
-      }
       readout.textContent = `${glyphNames[glyph.letter] ?? glyph.letter}, ${width} px wide`;
     };
     const regionSelector = '[data-measure], [data-gap], [data-clear-space]';
     const measureRegion = (el) => {
       if (key === el) return;
       key = el;
+      trim.classList.add('is-measuring');
       svg.replaceChildren();
       const origin = trim.getBoundingClientRect();
       if (el.hasAttribute('data-gap')) measureGap(el, origin);
@@ -202,6 +255,15 @@
     const run = () => {
       const e = pending; pending = null;
       if (!e) return;
+      if (signature) {
+        const line = signature.getBoundingClientRect();
+        const x = e.clientX - trim.getBoundingClientRect().left;
+        const hit = x >= 0 && e.clientY >= line.top && e.clientY <= line.bottom &&
+          glyphs.find(glyph => x < glyph.hitEnd);
+        if (hit) measureGlyph(hit);
+        else clear();
+        return;
+      }
       const t = e.target instanceof Element ? e.target.closest('[data-letters], ' + regionSelector) : null;
       if (!t || !trim.contains(t)) { if (key) clear(); return; }
       if (t.hasAttribute('data-letters')) {
@@ -211,10 +273,8 @@
           return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         });
         if (glyph) { measureGlyph(glyph); return; }
-        if (t.hasAttribute('data-measure')) {
-          if (key) clear();
-          return;
-        }
+        clear();
+        return;
       }
       measureRegion(t.closest(regionSelector));
     };
@@ -225,7 +285,7 @@
     trim.addEventListener('focusin', (e) => {
       const t = e.target.closest(regionSelector);
       if (!t) return;
-      const first = glyphs.find(g => g.element === t);
+      const first = t.matches('[data-measure]') && glyphs.find(g => t.contains(g.element));
       if (first) measureGlyph(first);
       else measureRegion(t);
     });
@@ -243,7 +303,16 @@
       measureGlyph(letters[index < 0 ? start : Math.max(0, Math.min(letters.length - 1, index + step))]);
     });
     document.addEventListener('pointerdown', (e) => { if (key && !trim.contains(e.target)) clear(); });
-    addEventListener('resize', clear, { passive: true });
-    if (document.fonts) document.fonts.ready.then(clear);
+    layout();
+    if ('ResizeObserver' in window) {
+      let frame;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(layout);
+      }).observe(trim);
+    }
+    else addEventListener('resize', layout, {passive: true});
+    compact.addEventListener('change', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
   }
 })();

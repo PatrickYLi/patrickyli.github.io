@@ -12,7 +12,10 @@
   {%- assign sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 960px) calc(100vw - 48px), (max-width: 1440px) calc(100vw - 128px), 1312px' -%}
 {%- endif -%}
 <figure class="album-frame{% if photo.height > photo.width %} portrait{% endif %}" style="--frame-ratio: {{ ratio }}">
-  <a class="photo-open" href="{{ '/assets/photos/' | relative_url }}{{ include.album.album_id }}/{{ photo.id }}-{{ largest }}.webp">
-    {% include responsive-photo.html album=include.album photo=photo loading=include.loading sizes=sizes %}
+  <a class="photo-open" data-photo-id="{{ photo.id | escape }}" aria-haspopup="dialog" href="{{ '/assets/photos/' | relative_url }}{{ include.album.album_id }}/{{ photo.id }}-{{ largest }}.webp">
+    <span class="album-print crop">
+      {% include responsive-photo.html album=include.album photo=photo loading=include.loading sizes=sizes %}
+    </span>
+    <span class="frame-id">Frame {{ photo.id | escape }}</span>
   </a>
 </figure>

@@ -5,10 +5,14 @@
     const edges = rail.parentElement;
     const covers = [...rail.querySelectorAll('.paper-cover')];
     const nav = shelf.querySelector('.paper-nav');
+    const position = nav.querySelector('.carousel-position');
+    const total = String(covers.length).padStart(2, '0');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let scrollTimer = 0;
     let stride = 0;
     let origin = 0;
+    let trackWidth = 0;
+    let visibleIndex = 0;
     let bufferSize = 0;
     let silentOffset = null;
     let arrowTarget = null;
@@ -18,6 +22,15 @@
 
     function cardIndex(slot) {
       return ((slot % covers.length) + covers.length) % covers.length;
+    }
+
+    function updatePosition() {
+      if (!stride || rail.clientWidth !== trackWidth) return;
+      const slot = Math.round((rail.scrollLeft - origin) / stride);
+      visibleIndex = cardIndex(slot);
+      const number = String(visibleIndex + 1).padStart(2, '0');
+      const label = number + ' / ' + total;
+      if (position.textContent !== label) position.textContent = label;
     }
 
     function visualCopy(slot) {
@@ -44,6 +57,7 @@
     function jumpTo(left) {
       rail.scrollTo({left, behavior: 'instant'});
       silentOffset = rail.scrollLeft;
+      updatePosition();
     }
 
     function shiftByLaps(distance) {
@@ -55,14 +69,16 @@
     }
 
     function measureLoop() {
-      if (covers.length < 2) return;
+      if (covers.length < 2 || !rail.clientWidth) return;
       const first = covers[0].getBoundingClientRect().left;
       const pitch = covers[1].getBoundingClientRect().left - first;
       if (pitch <= 0) return;
       // Leave room for several screens of native touch or trackpad momentum on either side.
       const needed = 3 * Math.ceil(rail.clientWidth / pitch) + 1;
-      if (pitch === stride && bufferSize >= needed) return;
-      const slot = stride ? Math.round((rail.getBoundingClientRect().left - first) / pitch) : 0;
+      if (pitch === stride && trackWidth === rail.clientWidth && bufferSize >= needed) return;
+      // Resizing changes both card width and snap offsets. Preserve the last
+      // logical item instead of interpreting the old offset at the new pitch.
+      trackWidth = rail.clientWidth;
       const before = document.createDocumentFragment();
       const after = document.createDocumentFragment();
       while (bufferSize < needed) {
@@ -76,7 +92,7 @@
       origin = rail.scrollLeft + covers[0].getBoundingClientRect().left - rail.getBoundingClientRect().left;
       arrowTarget = null;
       queuedSteps = 0;
-      jumpTo(origin + cardIndex(slot) * stride);
+      jumpTo(origin + visibleIndex * stride);
       edges.toggleAttribute('data-loop', true);
       nav.hidden = false;
     }
@@ -184,6 +200,8 @@
     rail.addEventListener('touchend', releaseTouch, {passive: true});
     rail.addEventListener('touchcancel', releaseTouch, {passive: true});
     rail.addEventListener('scroll', () => {
+      if (rail.clientWidth !== trackWidth) return;
+      updatePosition();
       const left = rail.scrollLeft;
       const silent = silentOffset !== null && Math.abs(left - silentOffset) < 1;
       silentOffset = null;
@@ -376,6 +394,7 @@
       }
 
       function leavePair(event) {
+        if (document.querySelector('.photo-viewer[open]')) return;
         if (event.pointerType !== 'mouse' || !hover.matches || !active || insidePair(event.relatedTarget)) return;
         if (active.mode === 'keyboard' && active.reader.contains(document.activeElement)) return;
         close({allowReturn: true});
@@ -423,13 +442,16 @@
       rail.addEventListener('pointermove', trackMouse);
       rail.addEventListener('pointerleave', () => { point = null; cancelDwell(); });
       document.addEventListener('pointerdown', event => {
+        if (event.target.closest('.photo-viewer')) return;
         if (event.pointerType !== 'mouse') point = null;
         if (active && !insidePair(event.target)) close();
       });
       document.addEventListener('focusin', event => {
+        if (event.target.closest('.photo-viewer')) return;
         if (active && !insidePair(event.target)) close();
       });
       document.addEventListener('keydown', event => {
+        if (event.target.closest('.photo-viewer')) return;
         if (event.key === 'Escape' && active) {
           event.preventDefault();
           close({restoreFocus: insidePair(document.activeElement), suppressHover: true});

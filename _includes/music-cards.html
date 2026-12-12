@@ -10,8 +10,8 @@
             </span>
             <span class="paper-label">
               <span class="paper-title">{{ video.title | escape }}</span>
-              <span class="video-facts">{{ video.category | capitalize | escape }} · <time datetime="{{ video.published_at | date_to_xmlschema }}">{{ video.published_at | date: '%Y.%m' }}</time></span>
             </span>
+            <span class="card-facts">{{ video.category | capitalize | escape }} · <time datetime="{{ video.published_at | date_to_xmlschema }}">{{ video.published_at | date: '%Y.%m' }}</time></span>
           </a>
         </li>
       {% endfor %}

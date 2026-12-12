@@ -148,6 +148,8 @@
     let pending;
     let paused = motion.matches;
     let hovering = false;
+    let viewing = false;
+    let keyboardFocus = false;
     let onScreen = !('IntersectionObserver' in window);
     let timer;
     let revision = 0;
@@ -156,6 +158,7 @@
       const scene = document.createElement('span');
       scene.className = 'collage-scene';
       scene.setAttribute('aria-hidden', 'true');
+      scene.inert = true;
       const prints = items.map(photo => {
         const frame = photo.frame.cloneNode(true);
         const image = frame.querySelector('img');
@@ -180,8 +183,8 @@
     }
 
     function canPlay() {
-      return play && isSelected() && onScreen && !paused && !hovering &&
-        !document.hidden && document.activeElement !== stage;
+      return play && isSelected() && onScreen && !paused && !hovering && !viewing &&
+        !document.hidden && !keyboardFocus;
     }
 
     function schedule() {
@@ -193,7 +196,7 @@
     }
 
     async function advance(automatic = false) {
-      if (!isSelected() || document.hidden || (automatic && !canPlay())) return;
+      if (viewing || !isSelected() || document.hidden || (automatic && !canPlay())) return;
       clearTimeout(timer);
       const request = ++revision;
       const group = upcoming();
@@ -208,12 +211,14 @@
           current.scene.classList.remove('is-current', 'is-entering');
           current.scene.classList.add('is-previous');
           current.scene.setAttribute('aria-hidden', 'true');
+          current.scene.inert = true;
           group.scene.classList.add('is-entering');
         } else {
           current.scene?.remove();
         }
         group.scene.classList.add('is-current');
         group.scene.removeAttribute('aria-hidden');
+        group.scene.inert = false;
         current = group;
       }
       schedule();
@@ -228,7 +233,7 @@
     function sync() {
       clearTimeout(timer);
       revision++;
-      if (!isSelected() || document.hidden) return;
+      if (viewing || !isSelected() || document.hidden) return;
       hovering = matchMedia('(any-hover: hover)').matches && stage.matches(':hover');
       resize();
       if (current.prints.length) schedule();
@@ -242,6 +247,15 @@
       schedule();
     }
 
+    stage.addEventListener('viewer-open', () => {
+      viewing = true;
+      clearTimeout(timer);
+      revision++;
+    });
+    stage.addEventListener('viewer-close', () => {
+      viewing = false;
+      sync();
+    });
     stage.addEventListener('pointermove', event => {
       if (event.pointerType === 'touch') return;
       const frame = event.target.closest('.collage-frame');
@@ -259,8 +273,16 @@
         schedule();
       });
       stage.addEventListener('pointerleave', () => { hovering = false; schedule(); });
-      stage.addEventListener('focus', schedule);
-      stage.addEventListener('blur', () => queueMicrotask(schedule));
+      // Returning focus from a modal closed with Esc can make a mouse click
+      // appear keyboard-initiated. Preserve the original focus mode across it.
+      stage.addEventListener('focusin', event => {
+        if (!viewing) keyboardFocus = event.target.matches(':focus-visible');
+        schedule();
+      });
+      stage.addEventListener('focusout', () => {
+        if (!viewing) keyboardFocus = false;
+        queueMicrotask(schedule);
+      });
       motion.addEventListener('change', () => { if (motion.matches) setPaused(true); });
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([entry]) => {

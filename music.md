@@ -4,9 +4,9 @@ title: Music
 permalink: /music/
 description: Browse Patrick Li’s public Bilibili video archive by year or find a performance by title.
 css:
-  - /assets/css/studio/music-archive.css
+  - /assets/css/studio/music-archive.css?v=d64ac4a9
 js:
-  - /assets/js/music-archive.js
+  - /assets/js/music-archive.js?v=90517a9a
 ---
 
 {% assign archive = site.data.bilibili_archive %}
@@ -28,7 +28,9 @@ js:
   {% if years.size > 0 %}
   <div class="archive-tools">
     <nav class="archive-years" aria-label="Jump to year">
-      {% for year in years %}<a href="#videos-{{ year.name }}">{{ year.name }}</a>{% endfor %}
+      {% for year in years %}
+        <a href="#videos-{{ year.name }}">{{ year.name }} <span class="year-count">{{ year.items.size }}</span><span class="visually-hidden"> videos</span></a>
+      {% endfor %}
     </nav>
     <label class="archive-search" hidden>
       <span class="visually-hidden">Search video titles</span>

@@ -1,0 +1,17 @@
+<dialog class="photo-viewer" aria-labelledby="viewer-title">
+  <div class="viewer-inner">
+    <div class="viewer-top">
+      <p><span id="viewer-title"></span> <span class="viewer-counter" aria-live="polite"></span></p>
+      <button type="button" class="viewer-close" autofocus>Close</button>
+    </div>
+    <figure>
+      <img class="viewer-image" alt="">
+      <figcaption class="viewer-caption"></figcaption>
+    </figure>
+    <div class="viewer-controls">
+      <button type="button" class="viewer-previous">Previous</button>
+      <button type="button" class="viewer-next">Next</button>
+    </div>
+  </div>
+</dialog>
+<script src="{{ '/assets/js/photo-viewer.js?v=83ce9881' | relative_url }}" defer></script>

@@ -1,7 +1,7 @@
 ---
 layout: null
 common-css:
-  - /assets/css/studio/style.css?v=9eca723b
+  - /assets/css/studio/style.css?v=b05d2cc0
 ---
 <!doctype html>
 <html lang="{{ page.language | default: site.language | default: 'en' }}">
@@ -14,6 +14,9 @@ common-css:
     {{ content }}
   </main>
   {% include footer.html %}
+  {% if page.image_viewer or page.collection == 'albums' %}
+    {% include image-viewer.html %}
+  {% endif %}
   {% include footer-scripts.html %}
 </body>
 </html>

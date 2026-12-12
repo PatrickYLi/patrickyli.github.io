@@ -1,6 +1,22 @@
 <footer class="foot">
+  {% if page.body_class == 'home-page' %}
+  <div class="container signature-sheet">
+    <div class="signature crop crop--sheet" data-trim>
+      <span class="brand-signet register-left" aria-hidden="true"></span>
+      <a class="signature-word" href="#identity-title" data-measure="Patrick" aria-keyshortcuts="ArrowLeft ArrowRight"><span data-letters>Patrick</span></a>
+      <div class="signature-rules" aria-hidden="true">
+        <span class="cap-rule" data-label="Cap height"></span>
+        <span class="x-rule" data-label="x-height"></span>
+        <span data-label="Baseline"></span>
+      </div>
+      <span class="brand-signet register-right" aria-hidden="true"></span>
+      <span class="signature-readout" data-readout aria-hidden="true"></span>
+      <svg class="redlines" aria-hidden="true" focusable="false"></svg>
+    </div>
+  </div>
+  {% endif %}
   <div class="container foot__in">
-    <a class="wordmark" href="{{ '/' | relative_url }}">Patrick</a>
+    {% unless page.body_class == 'home-page' %}<a class="wordmark" href="{{ '/' | relative_url }}">Patrick</a>{% endunless %}
     <nav aria-label="Contact and profiles">
       <a href="mailto:{{ site.social-network-links.email }}">Email</a>
       {% for link in site.data.platforms %}

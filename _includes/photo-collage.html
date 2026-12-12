@@ -12,16 +12,16 @@
       <span class="album-toggle" aria-hidden="true"></span>
     </span>
   </summary>
-  <figure class="photo-collage">
+  <figure class="photo-collage" data-album-title="{{ album.title | escape }}">
     {% if cover %}
-      <a class="collage-stage" href="{{ album.url | relative_url }}" aria-label="View the {{ album.title | escape }} album">
+      <div class="collage-stage" role="group" aria-label="{{ album.title | escape }} photographs">
         {% capture still %}
           <span class="collage-scene collage-cover is-current" style="--cover-ratio: {{ cover.width | times: 1.0 | divided_by: cover.height }}">
             {% include collage-frame.html album=album photo=cover loading='lazy' %}
           </span>
         {% endcapture %}
         {% if include.expanded %}{{ still }}{% else %}<noscript>{{ still }}</noscript>{% endif %}
-      </a>
+      </div>
       <template class="collage-photos">
         {% for photo in album.photos %}
           {% include collage-frame.html album=album photo=photo loading='lazy' %}

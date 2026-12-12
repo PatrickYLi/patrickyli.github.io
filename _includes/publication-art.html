@@ -12,7 +12,7 @@
 {% endcapture %}
 {% if include.frame %}
   {% if graphic %}
-    <a class="{{ include.frame }} paper-art" href="{{ graphic.image | relative_url | escape }}" target="_blank" rel="noopener" aria-label="Open the full-size graphical abstract for {{ include.paper.title | escape }} in a new tab">{{ artwork }}</a>
+    <a class="{{ include.frame }} paper-art" href="{{ graphic.image | relative_url | escape }}" data-graphic aria-haspopup="dialog" aria-label="Open the full-size graphical abstract for {{ include.paper.title | escape }}">{{ artwork }}</a>
   {% elsif cover %}
     <div class="{{ include.frame }} paper-art">{{ artwork }}</div>
   {% endif %}

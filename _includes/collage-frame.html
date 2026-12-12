@@ -1,6 +1,7 @@
-<span class="collage-frame" data-photo-id="{{ include.photo.id | escape }}">
+<a class="collage-frame" data-photo-id="{{ include.photo.id | escape }}" aria-haspopup="dialog"
+   href="{{ '/assets/photos/' | relative_url }}{{ include.album.album_id }}/{{ include.photo.id }}-{{ include.photo.widths | last }}.webp">
   {% include responsive-photo.html album=include.album photo=include.photo loading=include.loading sizes='100vw' %}
   <span class="collage-inspect crop" aria-hidden="true">
     <span class="collage-label">Frame {{ include.photo.id | escape }}<span>{{ include.photo.width }} × {{ include.photo.height }}</span></span>
   </span>
-</span>
+</a>
